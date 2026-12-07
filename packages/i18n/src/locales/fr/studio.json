@@ -42,6 +42,12 @@
     "languages": {
       "fr": "Français",
       "en": "Anglais"
+    },
+    "tools": {
+      "badge": {
+        "title": "Badge professionnel",
+        "hint": "Badge recto au format carte, avec photo, logo et code QR de vérification."
+      }
     }
   },
   "editor": {

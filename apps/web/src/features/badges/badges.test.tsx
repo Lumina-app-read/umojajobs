@@ -13,11 +13,8 @@ const LABELS: BadgeLabels = {
   employeeId: 'Matricule',
   department: 'Service',
   validUntil: 'Valide jusqu’au',
-  holderContact: 'Contact du titulaire',
   companyContact: 'Société',
-  scan: 'Scannez pour vérifier ce badge',
   createdOn: 'Badge créé sur Umoja Jobs',
-  defaultNotice: 'Ce badge est personnel.',
   photoMissing: 'Photo',
   logoMissing: 'Logo',
   namePlaceholder: 'Nom du titulaire',
@@ -27,14 +24,11 @@ const LABELS: BadgeLabels = {
 function props(overrides: Partial<BadgeCardProps> = {}): BadgeCardProps {
   const content = emptyBadgeContent();
   content.company.name = 'Logistique Ouest SA';
-  content.company.phone = '+221 33 800 00 00';
-  content.company.website = 'https://logistique-ouest.example';
   content.holder.fullName = 'Awa Diallo';
   content.holder.jobTitle = 'Responsable des opérations';
   content.holder.employeeId = 'LO-2041';
   content.validUntil = '2027-12-31';
   return {
-    side: 'front',
     template: 'corporate',
     language: 'fr',
     content,
@@ -82,14 +76,10 @@ describe('badge : rendu recto et verso', () => {
     expect(band).toHaveStyle({ backgroundColor: color });
   });
 
-  it('verso : code QR, contacts, message par défaut et mention de la plateforme', () => {
-    const { container } = render(<BadgeCard {...props({ side: 'back' })} />);
+  it('recto seul : code QR de vérification et mention de la plateforme', () => {
+    const { container } = render(<BadgeCard {...props()} />);
     expect(container.querySelector('svg path[d^="M"]')).not.toBeNull();
-    expect(screen.getByText('Scannez pour vérifier ce badge')).toBeInTheDocument();
-    expect(screen.getByText('logistique-ouest.example')).toBeInTheDocument();
-    expect(screen.getByText('Ce badge est personnel.')).toBeInTheDocument();
     expect(screen.getByText('Badge créé sur Umoja Jobs')).toBeInTheDocument();
-    expect(screen.queryByText('Contact du titulaire')).toBeNull();
   });
 
   it('affiche la date dans la langue du badge et les images fournies', () => {
@@ -126,14 +116,10 @@ describe('badge : contrôles du formulaire', () => {
   it('accepte un badge vide et signale les formats invalides', () => {
     expect(validateBadge(emptyBadgeContent())).toEqual({});
     const content = emptyBadgeContent();
-    content.holder.email = 'awa@';
-    content.company.phone = 'abc';
-    content.company.website = 'www.exemple.com';
+    content.validUntil = '31/12/2027';
     content.holder.fullName = 'x'.repeat(81);
     expect(validateBadge(content)).toEqual({
-      'holder.email': 'email',
-      'company.phone': 'phone',
-      'company.website': 'website',
+      validUntil: 'date',
       'holder.fullName': 'maxLength',
     });
   });

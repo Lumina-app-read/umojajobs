@@ -1714,6 +1714,8 @@ model ProfessionalBadgeExport {
   /// Déclaration : l'utilisateur est autorisé à utiliser le nom et le logo de la société.
   declarationVersion String             @map("declaration_version") @db.VarChar(20)
   declaredAt         DateTime           @map("declared_at") @db.Timestamptz(3)
+  /// « card » : page au format de la carte ; « a4 » : badge centré sur A4 avec traits de coupe.
+  format             String             @default("card") @db.VarChar(10)
   status             CareerExportStatus @default(pending)
   storageKey         String?            @map("storage_key") @db.VarChar(300)
   sizeBytes          Int?               @map("size_bytes")

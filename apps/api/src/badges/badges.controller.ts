@@ -28,6 +28,7 @@ import { Throttle } from '@nestjs/throttler';
 import {
   BADGE_IMAGE_SLOTS,
   BADGE_LIMITS,
+  BADGE_PRINT_FORMATS,
   BADGE_TEMPLATES,
   type BadgeContent,
   type BadgeCreateInput,
@@ -37,6 +38,7 @@ import {
   type BadgeVerification,
   type CareerExportDownloadResponse,
   type BadgeImageSlot,
+  type BadgePrintFormat,
   type BadgeResponse,
   type BadgeSummary,
   type BadgeTemplate,
@@ -126,6 +128,10 @@ class ExportBadgeDto implements BadgeExportInput {
   @ApiProperty({ format: 'uuid', description: 'Identifiant aléatoire généré par le navigateur.' })
   @IsUUID()
   idempotencyKey!: string;
+
+  @ApiProperty({ enum: BADGE_PRINT_FORMATS, description: 'Carte seule ou feuille A4.' })
+  @IsIn(BADGE_PRINT_FORMATS)
+  format!: BadgePrintFormat;
 
   @ApiProperty({
     description: "L'utilisateur certifie être autorisé à utiliser le nom et le logo de la société.",
@@ -251,7 +257,7 @@ export class BadgesController {
     @Param() params: BadgeIdDto,
     @Body() body: ExportBadgeDto,
   ): Promise<BadgeExportResponse> {
-    return this.exports.export(auth.user.id, params.id, body.idempotencyKey);
+    return this.exports.export(auth.user.id, params.id, body.idempotencyKey, body.format);
   }
 
   @Get(':id/exports/:exportId/download')

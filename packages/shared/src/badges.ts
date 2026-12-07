@@ -2,7 +2,7 @@ import { type Locale } from './locales';
 
 /**
  * Badge professionnel : carte au format ISO/CEI 7810 ID-1 (celui des cartes bancaires),
- * horizontale, recto et verso. Chaque utilisateur crée ses propres badges.
+ * horizontale, recto seul (code QR de vérification compris). Chaque utilisateur crée ses badges.
  */
 export const BADGE_CARD_MM = { width: 85.6, height: 54 } as const;
 
@@ -33,8 +33,6 @@ export const BADGE_LIMITS = {
   titleMax: 120,
   /** Champs courts : nom, poste, service, matricule, contacts. */
   shortText: 80,
-  addressMax: 160,
-  noticeMax: 160,
   imageMaxBytes: 5 * 1024 * 1024,
   imageTypes: ['image/jpeg', 'image/png', 'image/webp'],
   /** Photo enregistrée : portrait 3:4, recadrée par l'utilisateur. */
@@ -67,38 +65,29 @@ export interface BadgeContent {
   company: {
     name: string;
     tagline: string;
-    phone: string;
-    email: string;
-    website: string;
-    address: string;
   };
   holder: {
     fullName: string;
     jobTitle: string;
     department: string;
     employeeId: string;
-    phone: string;
-    email: string;
   };
   /** Personnel, contractant ou visiteur : couleur et texte de la bande du recto. */
   category: BadgeCategory;
   /** Fin de validité « AAAA-MM-JJ », ou chaîne vide. */
   validUntil: string;
   accentColor: string;
-  /** Message du verso pour qui trouve le badge. */
-  returnNotice: string;
   /** La photo figure-t-elle sur la page de vérification publique ? */
   showPhotoOnVerification: boolean;
 }
 
 export function emptyBadgeContent(): BadgeContent {
   return {
-    company: { name: '', tagline: '', phone: '', email: '', website: '', address: '' },
-    holder: { fullName: '', jobTitle: '', department: '', employeeId: '', phone: '', email: '' },
+    company: { name: '', tagline: '' },
+    holder: { fullName: '', jobTitle: '', department: '', employeeId: '' },
     category: DEFAULT_BADGE_CATEGORY,
     validUntil: '',
     accentColor: DEFAULT_BADGE_COLOR,
-    returnNotice: '',
     showPhotoOnVerification: true,
   };
 }
@@ -123,9 +112,17 @@ export const BADGE_DECLARATION_VERSION = '2026-12-07';
 
 export type BadgeExportStatus = 'pending' | 'ready' | 'failed';
 
+/**
+ * Format d'impression : « card » = une page au format exact de la carte (imprimantes à cartes
+ * PVC) ; « a4 » = le badge à taille réelle au centre d'une feuille A4, avec traits de coupe.
+ */
+export const BADGE_PRINT_FORMATS = ['card', 'a4'] as const;
+export type BadgePrintFormat = (typeof BADGE_PRINT_FORMATS)[number];
+
 export interface BadgeExportSummary {
   id: string;
   status: BadgeExportStatus;
+  format: BadgePrintFormat;
   /** Vrai si l'export a déclenché le paiement (faux pour un ré-export gratuit). */
   charged: boolean;
   sizeBytes: number | null;
@@ -153,6 +150,7 @@ export interface BadgeResponse extends BadgeSummary {
 
 export interface BadgeExportInput {
   idempotencyKey: string;
+  format: BadgePrintFormat;
   /** L'utilisateur certifie être autorisé à utiliser le nom et le logo de la société. */
   declarationAccepted: true;
 }
@@ -166,6 +164,7 @@ export interface BadgeExportResponse {
 /** Données de la page d'impression, lues par Chromium avec un jeton signé (aucune session). */
 export interface BadgeRenderData {
   language: Locale;
+  format: BadgePrintFormat;
   templateKey: BadgeTemplate;
   content: BadgeContent;
   /** Images en data URI (la page d'impression n'a pas accès au stockage privé). */

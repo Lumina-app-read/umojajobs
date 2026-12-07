@@ -8,16 +8,13 @@ import {
   type Locale,
   readableTextOn,
 } from '@opportinities/shared';
-import { Globe, Mail, MapPin, Phone, UserRound } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import { create as createQr } from 'qrcode';
-import { type CSSProperties, type ReactNode } from 'react';
+import { type CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
 import { type BadgeLabels } from './card-labels';
 
-export type BadgeSide = 'front' | 'back';
-
 export interface BadgeCardProps {
-  side: BadgeSide;
   template: BadgeTemplate;
   language: Locale;
   content: BadgeContent;
@@ -120,7 +117,7 @@ export function BadgeCard(props: BadgeCardProps) {
           props.variant !== 'print' && 'rounded-[3.7cqw] shadow-[0_0_0_1px_rgb(15_23_42/0.08)]',
         )}
       >
-        {props.side === 'front' ? <Front {...props} /> : <Back {...props} />}
+        <Front {...props} />
         {props.watermark && (
           <div
             aria-hidden="true"
@@ -156,10 +153,10 @@ function Identity({ content, labels, language }: BadgeCardProps) {
     },
   ].filter((row) => row.key === 'name' || row.value);
   return (
-    <dl className="grid grid-cols-[22cqw_minmax(0,1fr)] content-start gap-x-[1.6cqw] gap-y-[1.5cqw]">
+    <dl className="grid grid-cols-[19.5cqw_minmax(0,1fr)] content-start gap-x-[1.6cqw] gap-y-[1.5cqw]">
       {rows.map((row) => (
         <div key={row.key} className="contents">
-          <dt className="flex min-w-0 items-end gap-[0.6cqw] self-start pt-[0.9cqw] text-[1.95cqw] leading-[1.2] font-semibold tracking-[0.04em] text-[#475569] uppercase">
+          <dt className="flex min-w-0 items-end gap-[0.6cqw] self-start pt-[0.9cqw] text-[1.75cqw] leading-[1.2] font-semibold tracking-[0.03em] text-[#475569] uppercase">
             <span className="shrink-0">{row.label}</span>
             <span
               aria-hidden="true"
@@ -180,6 +177,20 @@ function Identity({ content, labels, language }: BadgeCardProps) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/** Code QR de vérification, à côté de la fiche, avec la mention de la plateforme. */
+function VerificationQr({ verificationUrl, labels }: BadgeCardProps) {
+  return (
+    <div className="flex w-[14cqw] shrink-0 flex-col items-center gap-[0.8cqw] self-end">
+      <div className="rounded-[1cqw] bg-white p-[0.6cqw] ring-[0.3cqw] ring-[#e2e8f0]">
+        <QrCode value={verificationUrl} className="block size-[12.4cqw]" />
+      </div>
+      <p className="text-center text-[1.45cqw] leading-[1.2] font-medium text-[#64748b]">
+        {labels.createdOn}
+      </p>
+    </div>
   );
 }
 
@@ -227,7 +238,12 @@ function Front(props: BadgeCardProps) {
               <CompanyName {...props} />
               <Logo src={images.logo} className="h-[7.5cqw] max-w-[20cqw] shrink-0" />
             </div>
-            <Identity {...props} />
+            <div className="flex min-h-0 items-start gap-[2.4cqw]">
+              <div className="min-w-0 flex-1">
+                <Identity {...props} />
+              </div>
+              <VerificationQr {...props} />
+            </div>
           </div>
         </div>
         <CategoryBand {...props} />
@@ -248,6 +264,7 @@ function Front(props: BadgeCardProps) {
             <div className="min-w-0 flex-1">
               <Identity {...props} />
             </div>
+            <VerificationQr {...props} />
             <Photo
               src={images.photo}
               label={labels.photoMissing}
@@ -285,82 +302,9 @@ function Front(props: BadgeCardProps) {
         <div className="min-w-0 flex-1 pt-[0.6cqw]">
           <Identity {...props} />
         </div>
+        <VerificationQr {...props} />
       </div>
       <CategoryBand {...props} />
-    </div>
-  );
-}
-
-function ContactLine({ icon: Icon, children }: { icon: typeof Phone; children: ReactNode }) {
-  return (
-    <p className="flex min-w-0 items-center gap-[1.2cqw] text-[2.5cqw] leading-tight">
-      <Icon className="size-[2.8cqw] shrink-0 text-(--accent)" aria-hidden="true" />
-      <span className="truncate">{children}</span>
-    </p>
-  );
-}
-
-function Back({ content, labels, verificationUrl, template, images }: BadgeCardProps) {
-  const { company, holder } = content;
-  const companyLines = [
-    company.address && { icon: MapPin, value: company.address },
-    company.phone && { icon: Phone, value: company.phone },
-    company.email && { icon: Mail, value: company.email },
-    company.website && { icon: Globe, value: company.website.replace(/^https?:\/\//i, '') },
-  ].filter(Boolean) as { icon: typeof Phone; value: string }[];
-  const holderLines = [
-    holder.phone && { icon: Phone, value: holder.phone },
-    holder.email && { icon: Mail, value: holder.email },
-  ].filter(Boolean) as { icon: typeof Phone; value: string }[];
-
-  return (
-    <div className="flex h-full flex-col">
-      <div
-        className={cn('shrink-0 bg-(--accent)', template === 'minimal' ? 'h-[2.2cqw]' : 'h-[3cqw]')}
-      />
-      <div className="flex min-h-0 flex-1 gap-[4.5cqw] p-[4.5cqw] pb-[3cqw]">
-        <div className="flex w-[28cqw] shrink-0 flex-col items-center gap-[1.5cqw]">
-          <div className="rounded-[1.6cqw] p-[1cqw] ring-[0.35cqw] ring-[#e2e8f0]">
-            <QrCode value={verificationUrl} className="block size-[25cqw]" />
-          </div>
-          <p className="text-center text-[2.2cqw] leading-tight font-semibold text-[#334155]">
-            {labels.scan}
-          </p>
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-[2cqw]">
-          {(company.name || companyLines.length > 0) && (
-            <div className="grid gap-[0.9cqw]">
-              <p className="text-[2.2cqw] font-semibold tracking-wide text-[#64748b] uppercase">
-                {company.name || labels.companyContact}
-              </p>
-              {companyLines.map((line) => (
-                <ContactLine key={line.value} icon={line.icon}>
-                  {line.value}
-                </ContactLine>
-              ))}
-            </div>
-          )}
-          {holderLines.length > 0 && (
-            <div className="grid gap-[0.9cqw]">
-              <p className="text-[2.2cqw] font-semibold tracking-wide text-[#64748b] uppercase">
-                {labels.holderContact}
-              </p>
-              {holderLines.map((line) => (
-                <ContactLine key={line.value} icon={line.icon}>
-                  {line.value}
-                </ContactLine>
-              ))}
-            </div>
-          )}
-          <p className="mt-auto line-clamp-3 text-[2.2cqw] leading-snug text-[#475569]">
-            {content.returnNotice || labels.defaultNotice}
-          </p>
-        </div>
-      </div>
-      <div className="flex shrink-0 items-center justify-between gap-[2cqw] border-t border-[#e2e8f0] px-[4.5cqw] py-[1.4cqw]">
-        <p className="text-[1.9cqw] text-[#64748b]">{labels.createdOn}</p>
-        <Logo src={images.logo} className="h-[3.6cqw] max-w-[14cqw] opacity-80" />
-      </div>
     </div>
   );
 }

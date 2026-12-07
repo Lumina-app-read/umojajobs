@@ -9,11 +9,8 @@ export interface BadgeLabels {
   employeeId: string;
   department: string;
   validUntil: string;
-  holderContact: string;
   companyContact: string;
-  scan: string;
   createdOn: string;
-  defaultNotice: string;
   photoMissing: string;
   logoMissing: string;
   namePlaceholder: string;
@@ -29,11 +26,8 @@ export async function badgeLabels(locale: Locale): Promise<BadgeLabels> {
     employeeId: t('employeeId'),
     department: t('department'),
     validUntil: t('validUntil'),
-    holderContact: t('holderContact'),
     companyContact: t('companyContact'),
-    scan: t('scan'),
     createdOn: t('createdOn'),
-    defaultNotice: t('defaultNotice'),
     photoMissing: t('photoMissing'),
     logoMissing: t('logoMissing'),
     namePlaceholder: t('namePlaceholder'),

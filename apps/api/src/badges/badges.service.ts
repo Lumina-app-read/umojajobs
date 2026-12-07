@@ -132,6 +132,7 @@ export class BadgesService {
       exports: exports.map((item) => ({
         id: item.id,
         status: item.status,
+        format: item.format === 'a4' ? ('a4' as const) : ('card' as const),
         charged: item.charged,
         sizeBytes: item.sizeBytes,
         createdAt: item.createdAt.toISOString(),

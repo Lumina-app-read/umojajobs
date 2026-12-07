@@ -22,19 +22,14 @@ import {
   CircleAlert,
   CloudCheck,
   Eye,
-  Globe,
   Hash,
   IdCard,
   Languages,
   LayoutTemplate,
   LoaderCircle,
-  Mail,
-  MapPin,
-  MessageSquareText,
   Network,
   Palette,
   PencilLine,
-  Phone,
   RotateCw,
   Tag,
   Trash2,
@@ -47,7 +42,7 @@ import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Dialog } from '@/components/ui/dialog';
-import { FormSelect, TextAreaField } from '@/components/ui/form-controls';
+import { FormSelect } from '@/components/ui/form-controls';
 import { Checkbox, FormField } from '@/components/ui/form-field';
 import { toast } from '@/components/ui/toast';
 import { useRouter } from '@/i18n/navigation';
@@ -319,55 +314,6 @@ export function BadgeEditor({
               <BadgeLogoField badge={badge} slot="logo" onUploaded={onImage} />
               <BadgeLogoField badge={badge} slot="secondaryLogo" onUploaded={onImage} />
             </div>
-            <FormField
-              label={t('fields.companyAddress.label')}
-              name="company.address"
-              icon={MapPin}
-              placeholder={t('fields.companyAddress.placeholder')}
-              optionalLabel={optional}
-              maxLength={BADGE_LIMITS.addressMax}
-              value={company.address}
-              onChange={(event) => setCompany({ address: event.target.value })}
-              error={error('company.address')}
-            />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField
-                label={t('fields.companyPhone.label')}
-                name="company.phone"
-                type="tel"
-                icon={Phone}
-                placeholder={t('fields.companyPhone.placeholder')}
-                optionalLabel={optional}
-                maxLength={25}
-                value={company.phone}
-                onChange={(event) => setCompany({ phone: event.target.value })}
-                error={error('company.phone')}
-              />
-              <FormField
-                label={t('fields.companyEmail.label')}
-                name="company.email"
-                type="email"
-                icon={Mail}
-                placeholder={t('fields.companyEmail.placeholder')}
-                optionalLabel={optional}
-                maxLength={S}
-                value={company.email}
-                onChange={(event) => setCompany({ email: event.target.value })}
-                error={error('company.email')}
-              />
-            </div>
-            <FormField
-              label={t('fields.companyWebsite.label')}
-              name="company.website"
-              type="url"
-              icon={Globe}
-              placeholder={t('fields.companyWebsite.placeholder')}
-              optionalLabel={optional}
-              maxLength={120}
-              value={company.website}
-              onChange={(event) => setCompany({ website: event.target.value })}
-              error={error('company.website')}
-            />
           </Section>
 
           <Section icon={UserRound} title={t('sections.holder')} hint={t('sections.holderHint')}>
@@ -414,30 +360,6 @@ export function BadgeEditor({
                 value={holder.employeeId}
                 onChange={(event) => setHolder({ employeeId: event.target.value })}
                 error={error('holder.employeeId')}
-              />
-              <FormField
-                label={t('fields.holderPhone.label')}
-                name="holder.phone"
-                type="tel"
-                icon={Phone}
-                placeholder={t('fields.holderPhone.placeholder')}
-                optionalLabel={optional}
-                maxLength={25}
-                value={holder.phone}
-                onChange={(event) => setHolder({ phone: event.target.value })}
-                error={error('holder.phone')}
-              />
-              <FormField
-                label={t('fields.holderEmail.label')}
-                name="holder.email"
-                type="email"
-                icon={Mail}
-                placeholder={t('fields.holderEmail.placeholder')}
-                optionalLabel={optional}
-                maxLength={S}
-                value={holder.email}
-                onChange={(event) => setHolder({ email: event.target.value })}
-                error={error('holder.email')}
               />
             </div>
           </Section>
@@ -529,18 +451,6 @@ export function BadgeEditor({
                 error={error('validUntil')}
               />
             </div>
-            <TextAreaField
-              label={t('fields.returnNotice.label')}
-              name="returnNotice"
-              icon={MessageSquareText}
-              placeholder={t('fields.returnNotice.placeholder')}
-              optionalLabel={optional}
-              maxLength={BADGE_LIMITS.noticeMax}
-              rows={2}
-              value={draft.content.returnNotice}
-              onChange={(event) => setContent({ returnNotice: event.target.value })}
-              error={error('returnNotice')}
-            />
             <div className="grid gap-1">
               <Checkbox
                 label={t('fields.showPhotoOnVerification')}
@@ -582,7 +492,6 @@ export function BadgeEditor({
                       <BadgeCard
                         {...cardProps}
                         template={template}
-                        side="front"
                         className="pointer-events-none"
                       />
                       <span className="flex items-center gap-1.5">
@@ -640,19 +549,7 @@ export function BadgeEditor({
             view === 'form' && 'max-lg:hidden',
           )}
         >
-          {(['front', 'back'] as const).map((side) => (
-            <figure key={side} className="grid gap-2">
-              <figcaption className="text-xs font-semibold tracking-wide text-fg-subtle uppercase">
-                {t(side)}
-              </figcaption>
-              <BadgeCard
-                {...cardProps}
-                side={side}
-                watermark={t('watermark')}
-                className="drop-shadow-md"
-              />
-            </figure>
-          ))}
+          <BadgeCard {...cardProps} watermark={t('watermark')} className="drop-shadow-md" />
           <p className="text-xs text-fg-subtle">{t('previewHint')}</p>
           <BadgeExports badge={badge} siteUrl={siteUrl} />
         </aside>

@@ -29,26 +29,16 @@ async function image(width: number, height: number, type: 'png' | 'jpeg' = 'png'
 
 function filled(): BadgeContent {
   const content = emptyBadgeContent();
-  content.company = {
-    name: 'Logistique Ouest SA',
-    tagline: 'Transport et entreposage',
-    phone: '+221 33 800 00 00',
-    email: 'contact@logistique-ouest.example',
-    website: 'https://logistique-ouest.example',
-    address: 'Route de Rufisque, Dakar',
-  };
+  content.company = { name: 'Logistique Ouest SA', tagline: 'Transport et entreposage' };
   content.holder = {
     fullName: 'Awa Diallo',
     jobTitle: 'Responsable des opérations',
     department: 'Exploitation',
     employeeId: 'LO-2041',
-    phone: '+221 77 000 00 00',
-    email: 'awa.diallo@logistique-ouest.example',
   };
   content.category = 'contractor';
   content.validUntil = '2027-12-31';
   content.accentColor = '#047857';
-  content.returnNotice = 'Merci de rapporter ce badge à l’accueil.';
   return content;
 }
 
@@ -149,8 +139,7 @@ describe('Badges professionnels (intégration)', () => {
         validUntil: '2027-02-30',
         accentColor: 'red',
         category: 'directeur',
-        holder: { ...content.holder, email: 'pas-un-email', fullName: 'x'.repeat(81) },
-        company: { ...content.company, website: 'javascript:alert(1)' },
+        holder: { ...content.holder, fullName: 'x'.repeat(81) },
       },
     });
     expect(invalid.status).toBe(400);
@@ -159,8 +148,6 @@ describe('Badges professionnels (intégration)', () => {
       [
         'content.accentColor',
         'content.category',
-        'content.company.website',
-        'content.holder.email',
         'content.holder.fullName',
         'content.validUntil',
       ].sort(),

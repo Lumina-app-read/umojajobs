@@ -25,7 +25,7 @@ function isRealDate(value: string): boolean {
  */
 export function normalizeBadge(input: unknown): { content: BadgeContent; issues: ContentIssue[] } {
   const issues: ContentIssue[] = [];
-  const { text, pattern } = fieldReader(issues);
+  const { text } = fieldReader(issues);
   const raw = asObject(input);
   const company = asObject(raw.company);
   const holder = asObject(raw.holder);
@@ -58,25 +58,18 @@ export function normalizeBadge(input: unknown): { content: BadgeContent; issues:
     company: {
       name: text(company.name, 'company.name', S),
       tagline: text(company.tagline, 'company.tagline', S),
-      phone: pattern(company.phone, 'company.phone', BADGE_PATTERNS.phone, 25),
-      email: pattern(company.email, 'company.email', BADGE_PATTERNS.email, S),
-      website: pattern(company.website, 'company.website', BADGE_PATTERNS.website, 120),
-      address: text(company.address, 'company.address', BADGE_LIMITS.addressMax),
     },
     holder: {
       fullName: text(holder.fullName, 'holder.fullName', S),
       jobTitle: text(holder.jobTitle, 'holder.jobTitle', S),
       department: text(holder.department, 'holder.department', S),
       employeeId: text(holder.employeeId, 'holder.employeeId', 40),
-      phone: pattern(holder.phone, 'holder.phone', BADGE_PATTERNS.phone, 25),
-      email: pattern(holder.email, 'holder.email', BADGE_PATTERNS.email, S),
     },
     category: (BADGE_CATEGORIES as readonly unknown[]).includes(category)
       ? (category as BadgeCategory)
       : DEFAULT_BADGE_CATEGORY,
     validUntil,
     accentColor: accentColor.toLowerCase(),
-    returnNotice: text(raw.returnNotice, 'returnNotice', BADGE_LIMITS.noticeMax),
     showPhotoOnVerification: raw.showPhotoOnVerification !== false,
   };
   return { content, issues };
@@ -86,10 +79,16 @@ export function normalizeBadge(input: unknown): { content: BadgeContent; issues:
 export function readBadgeContent(stored: unknown): BadgeContent {
   const empty = emptyBadgeContent();
   const raw = asObject(stored);
+  const pick = <T extends object>(base: T, source: Record<string, unknown>): T =>
+    Object.fromEntries(
+      Object.entries(base).map(([key, value]) => [
+        key,
+        typeof source[key] === typeof value ? source[key] : value,
+      ]),
+    ) as T;
   return {
-    ...empty,
-    ...raw,
-    company: { ...empty.company, ...asObject(raw.company) },
-    holder: { ...empty.holder, ...asObject(raw.holder) },
+    ...pick(empty, raw),
+    company: pick(empty.company, asObject(raw.company)),
+    holder: pick(empty.holder, asObject(raw.holder)),
   };
 }

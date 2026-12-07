@@ -8,7 +8,17 @@ import {
   type CareerDocumentType,
   STUDIO_LIMITS,
 } from '@opportinities/shared';
-import { ArrowRight, FileUser, Languages, Plus, Trash2, Type, X } from 'lucide-react';
+import {
+  ArrowRight,
+  FileUser,
+  IdCard,
+  Languages,
+  type LucideIcon,
+  Plus,
+  Trash2,
+  Type,
+  X,
+} from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -19,11 +29,16 @@ import { EmptyState } from '@/components/ui/feedback';
 import { FormSelect } from '@/components/ui/form-controls';
 import { FormField } from '@/components/ui/form-field';
 import { toast } from '@/components/ui/toast';
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api/client';
 import { useFormErrors } from '@/lib/use-form-errors';
 import { cn } from '@/lib/cn';
 import { TYPE_ICONS } from './document-icons';
+
+/** Autres créations du Studio, à la suite des documents : chacune a son propre espace. */
+const STUDIO_TOOLS: { key: 'badge'; href: '/dashboard/badges'; icon: LucideIcon }[] = [
+  { key: 'badge', href: '/dashboard/badges', icon: IdCard },
+];
 
 type DocLanguage = 'fr' | 'en';
 
@@ -178,6 +193,28 @@ export function StudioDocuments({ documents }: { documents: CareerDocumentSummar
               </li>
             );
           })}
+          {STUDIO_TOOLS.map(({ key, href, icon: Icon }) => (
+            <li key={key}>
+              <Link
+                href={href}
+                className="group lift flex h-full w-full items-start gap-3 rounded-xl border border-line bg-surface p-4 text-left shadow-xs transition-[border-color,box-shadow,transform] duration-[120ms] hover:border-primary/50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-soft text-brand">
+                  <Icon className="size-[18px]" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="text-sm font-semibold text-fg">{t(`tools.${key}.title`)}</span>
+                  <span className="mt-1 block text-sm text-fg-muted sm:text-[13px]">
+                    {t(`tools.${key}.hint`)}
+                  </span>
+                </span>
+                <ArrowRight
+                  className="size-4 shrink-0 text-fg-subtle transition-colors group-hover:text-brand"
+                  aria-hidden="true"
+                />
+              </Link>
+            </li>
+          ))}
         </ul>
       </section>
 

@@ -27,9 +27,32 @@ async function renderData(id: string, token: string): Promise<BadgeRenderData | 
 
 const { width, height } = BADGE_CARD_MM;
 
+/** Traits de coupe aux quatre coins de la carte, hors de la carte (feuille A4). */
+function CropMarks() {
+  const mark = 'absolute bg-[#64748b]';
+  const corners = [
+    ['top-0 left-0', '-translate-x-full', '-translate-y-full'],
+    ['top-0 right-0', 'translate-x-full', '-translate-y-full'],
+    ['bottom-0 left-0', '-translate-x-full', 'translate-y-full'],
+    ['bottom-0 right-0', 'translate-x-full', 'translate-y-full'],
+  ] as const;
+  return (
+    <>
+      {corners.map(([position, x, y]) => (
+        <span key={position} aria-hidden="true" className={`absolute ${position}`}>
+          <span className={`${mark} top-0 left-0 h-[0.2mm] w-[5mm] ${x} -translate-y-1/2`} />
+          <span className={`${mark} top-0 left-0 h-[5mm] w-[0.2mm] -translate-x-1/2 ${y}`} />
+        </span>
+      ))}
+    </>
+  );
+}
+
 /**
- * Page d'impression d'un badge, ouverte uniquement par le Chromium de l'API : deux pages au
- * format exact de la carte (85,6 × 54 mm), recto puis verso, couleurs imprimées telles quelles.
+ * Page d'impression d'un badge, ouverte uniquement par le Chromium de l'API, au format choisi :
+ * « card » = une page au format exact de la carte (85,6 × 54 mm), pour les imprimantes à cartes ;
+ * « a4 » = le badge à taille réelle au centre d'une feuille A4, avec traits de coupe, pour une
+ * imprimante de bureau (impression à 100 %, sans ajustement à la page).
  */
 export default async function BadgeExportPrintPage({ params, searchParams }: Props) {
   const { id } = await params;
@@ -38,6 +61,7 @@ export default async function BadgeExportPrintPage({ params, searchParams }: Pro
   const data = await renderData(id, token);
   if (!data) notFound();
   const labels = await badgeLabels(data.language);
+  const sheet = data.format === 'a4';
   const card = {
     template: data.templateKey,
     language: data.language,
@@ -50,17 +74,17 @@ export default async function BadgeExportPrintPage({ params, searchParams }: Pro
 
   return (
     <>
-      <style>{`@page { size: ${width}mm ${height}mm; margin: 0; }
+      <style>{`@page { size: ${sheet ? 'A4' : `${width}mm ${height}mm`}; margin: 0; }
 html, body { margin: 0; background: #ffffff !important; color-scheme: light; }
 body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.badge-page { width: ${width}mm; height: ${height}mm; overflow: hidden; break-after: page; }
-.badge-page:last-child { break-after: auto; }`}</style>
+.badge-page { width: ${sheet ? '210mm' : `${width}mm`}; height: ${sheet ? '296mm' : `${height}mm`}; overflow: hidden; display: grid; place-items: center; }
+.badge-card { position: relative; width: ${width}mm; height: ${height}mm; }`}</style>
       <main data-print-ready="true" lang={data.language}>
         <section className="badge-page">
-          <BadgeCard {...card} side="front" />
-        </section>
-        <section className="badge-page">
-          <BadgeCard {...card} side="back" />
+          <div className="badge-card">
+            <BadgeCard {...card} />
+            {sheet && <CropMarks />}
+          </div>
         </section>
       </main>
     </>

@@ -42,6 +42,12 @@
     "languages": {
       "fr": "French",
       "en": "English"
+    },
+    "tools": {
+      "badge": {
+        "title": "Professional badge",
+        "hint": "Card-size front badge with photo, logo and verification QR code."
+      }
     }
   },
   "editor": {

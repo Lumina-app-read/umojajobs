@@ -13,6 +13,7 @@ import {
   BADGE_TEMPLATES,
   type BadgeExportResponse,
   type BadgeImageSlot,
+  type BadgePrintFormat,
   type BadgeRenderData,
   type BadgeTemplate,
   type BadgeVerification,
@@ -81,7 +82,12 @@ export class BadgeExportsService {
     this.siteUrl = config.get('APP_URL', { infer: true }).replace(/\/$/, '');
   }
 
-  async export(userId: string, id: string, idempotencyKey: string): Promise<BadgeExportResponse> {
+  async export(
+    userId: string,
+    id: string,
+    idempotencyKey: string,
+    format: BadgePrintFormat,
+  ): Promise<BadgeExportResponse> {
     const badge = await this.badges.find(userId, id);
     const replay = await this.findExport(id, idempotencyKey);
     if (replay) return this.respond(userId, replay);
@@ -108,6 +114,7 @@ export class BadgeExportsService {
             idempotencyKey,
             charged: !covering,
             title: locked.title,
+            format,
             declarationVersion: BADGE_DECLARATION_VERSION,
             declaredAt: new Date(),
           },
@@ -162,6 +169,7 @@ export class BadgeExportsService {
     }
     return {
       language: badge.language,
+      format: row.format === 'a4' ? 'a4' : 'card',
       templateKey: (BADGE_TEMPLATES as readonly string[]).includes(badge.templateKey)
         ? (badge.templateKey as BadgeTemplate)
         : DEFAULT_BADGE_TEMPLATE,

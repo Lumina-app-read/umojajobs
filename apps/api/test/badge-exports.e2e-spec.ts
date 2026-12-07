@@ -93,7 +93,8 @@ describe('Badges : export PDF payé, révocation et vérification (intégration)
     id: string,
     key = randomUUID(),
     declarationAccepted = true,
-  ) => api.post(`${BASE}/${id}/exports`, { idempotencyKey: key, declarationAccepted });
+    format: 'card' | 'a4' = 'card',
+  ) => api.post(`${BASE}/${id}/exports`, { idempotencyKey: key, declarationAccepted, format });
   const token = (badge: BadgeResponse) => badge.verificationPath.split('/').at(-1) as string;
   const verify = (badge: BadgeResponse) =>
     request(app.getHttpServer()).get(`/api/v1/badges/verify/${token(badge)}`);
@@ -189,6 +190,25 @@ describe('Badges : export PDF payé, révocation et vérification (intégration)
       const free = (await exportBadge(api, badge.id)).body as BadgeExportResponse;
       expect(free.badge.balance).toBe(38);
       expect(free.badge.exports[0]).toMatchObject({ charged: false, status: 'ready' });
+      // Feuille A4 (imprimante de bureau), couverte par le même paiement.
+      const sheet = (await exportBadge(api, badge.id, randomUUID(), true, 'a4'))
+        .body as BadgeExportResponse;
+      expect(sheet.badge.balance).toBe(38);
+      expect(sheet.badge.exports[0]).toMatchObject({
+        format: 'a4',
+        charged: false,
+        status: 'ready',
+      });
+      expect(renderer.calls.at(-1)?.data.format).toBe('a4');
+      expect(
+        (
+          await api.post(`${BASE}/${badge.id}/exports`, {
+            idempotencyKey: randomUUID(),
+            declarationAccepted: true,
+            format: 'a3',
+          })
+        ).status,
+      ).toBe(400);
 
       const stored = await prisma.professionalBadgeExport.findUniqueOrThrow({
         where: { id: first.id },

@@ -1,12 +1,20 @@
 'use client';
 
-import { type BadgeExportResponse, type BadgeResponse } from '@opportinities/shared';
+import {
+  BADGE_PRINT_FORMATS,
+  type BadgeExportResponse,
+  type BadgePrintFormat,
+  type BadgeResponse,
+} from '@opportinities/shared';
 import {
   Coins,
   Download,
   ExternalLink,
   FileDown,
   History,
+  IdCard,
+  type LucideIcon,
+  Printer,
   ShieldCheck,
   ShieldX,
   X,
@@ -22,7 +30,10 @@ import { Checkbox } from '@/components/ui/form-field';
 import { toast } from '@/components/ui/toast';
 import { api } from '@/lib/api/client';
 import { useFormErrors } from '@/lib/use-form-errors';
+import { cn } from '@/lib/cn';
 import { randomUuid } from '@/lib/uuid';
+
+const FORMAT_ICON: Record<BadgePrintFormat, LucideIcon> = { card: IdCard, a4: Printer };
 
 /** Ouvre le PDF par un lien signé de courte durée. */
 async function openDownload(badgeId: string, exportId: string) {
@@ -52,6 +63,7 @@ export function BadgeExportButton({
   const { fromApiError } = useFormErrors();
   const [open, setOpen] = useState(false);
   const [declared, setDeclared] = useState(false);
+  const [printFormat, setPrintFormat] = useState<BadgePrintFormat>('card');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** Une clé par ouverture : un double clic ne débite jamais deux fois. */
@@ -75,6 +87,7 @@ export function BadgeExportButton({
     try {
       const result = await api.post<BadgeExportResponse>(`/me/badges/${badge.id}/exports`, {
         idempotencyKey: key.current,
+        format: printFormat,
         declarationAccepted: true,
       });
       onExported(result.badge);
@@ -151,6 +164,59 @@ export function BadgeExportButton({
               </span>
             </Alert>
           )}
+          <fieldset className="grid gap-2">
+            <legend className="mb-2 text-sm font-semibold text-fg">{t('formatLabel')}</legend>
+            <div
+              role="radiogroup"
+              aria-label={t('formatLabel')}
+              className="grid gap-2 sm:grid-cols-2"
+            >
+              {BADGE_PRINT_FORMATS.map((option) => {
+                const Icon = FORMAT_ICON[option];
+                const active = printFormat === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => {
+                      // Nouveau format : nouvel export (la clé d'un export ne vaut que pour lui).
+                      key.current = randomUuid();
+                      setPrintFormat(option);
+                    }}
+                    className={cn(
+                      'flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors',
+                      active
+                        ? 'border-primary bg-primary-soft ring-1 ring-primary'
+                        : 'border-line hover:border-line-strong',
+                    )}
+                  >
+                    <Icon
+                      className={cn(
+                        'mt-0.5 size-5 shrink-0',
+                        active ? 'text-brand' : 'text-fg-subtle',
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0">
+                      <span
+                        className={cn(
+                          'block text-sm font-semibold',
+                          active ? 'text-brand' : 'text-fg',
+                        )}
+                      >
+                        {t(`format.${option}`)}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-fg-muted">
+                        {t(`format.${option}Hint`)}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
           <div className="rounded-lg border border-line p-4">
             <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-fg">
               <ShieldCheck className="size-4 text-brand" aria-hidden="true" />
@@ -222,7 +288,9 @@ export function BadgeExports({ badge, siteUrl }: { badge: BadgeResponse; siteUrl
                     timeStyle: 'short',
                   })}
                 </p>
-                <p className="text-xs text-fg-subtle">{item.charged ? t('paid') : t('free')}</p>
+                <p className="text-xs text-fg-subtle">
+                  {t(`format.${item.format}`)} · {item.charged ? t('paid') : t('free')}
+                </p>
               </div>
               <Button
                 variant="secondary"

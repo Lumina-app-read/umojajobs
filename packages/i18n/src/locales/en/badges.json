@@ -34,8 +34,6 @@
     "reload": "Reload",
     "form": "Edit",
     "preview": "Preview",
-    "front": "Front",
-    "back": "Back",
     "previewHint": "Preview at card scale (85.6 × 54 mm). The exported, print-ready PDF has no watermark.",
     "optional": "(optional)",
     "delete": "Delete the badge",
@@ -60,22 +58,6 @@
         "label": "Business or tagline",
         "placeholder": "E.g. Transport and warehousing"
       },
-      "companyPhone": {
-        "label": "Company phone",
-        "placeholder": "E.g. +221 33 800 00 00"
-      },
-      "companyEmail": {
-        "label": "Company email",
-        "placeholder": "E.g. contact@company.com"
-      },
-      "companyWebsite": {
-        "label": "Website",
-        "placeholder": "E.g. https://www.company.com"
-      },
-      "companyAddress": {
-        "label": "Address",
-        "placeholder": "E.g. Route de Rufisque, Dakar"
-      },
       "fullName": {
         "label": "Full name",
         "placeholder": "E.g. MUKENDI KABONGO Jean"
@@ -92,21 +74,9 @@
         "label": "Employee ID",
         "placeholder": "E.g. LO-2041"
       },
-      "holderPhone": {
-        "label": "Work phone",
-        "placeholder": "E.g. +221 77 000 00 00"
-      },
-      "holderEmail": {
-        "label": "Work email",
-        "placeholder": "E.g. awa.diallo@company.com"
-      },
       "validUntil": {
         "label": "Valid until",
         "placeholder": "Select the date"
-      },
-      "returnNotice": {
-        "label": "Message on the back",
-        "placeholder": "E.g. Please return this badge to the company reception."
       },
       "template": "Template",
       "color": "Main colour",
@@ -120,9 +90,6 @@
       "minimal": "Minimal"
     },
     "errors": {
-      "email": "Invalid email address.",
-      "phone": "Invalid phone number.",
-      "website": "The link must start with https://",
       "date": "Pick the date in the calendar.",
       "maxLength": "Text too long."
     },
@@ -164,11 +131,8 @@
     "employeeId": "Employee ID",
     "department": "Department",
     "validUntil": "Valid until",
-    "holderContact": "Holder contact",
     "companyContact": "Company",
-    "scan": "Scan to verify this badge",
     "createdOn": "Badge created on Umoja Jobs",
-    "defaultNotice": "This badge is personal. If found, please return it to the issuing company.",
     "photoMissing": "Photo",
     "logoMissing": "Logo",
     "namePlaceholder": "Holder name",
@@ -184,7 +148,7 @@
   "export": {
     "button": "Export as PDF",
     "title": "Export the badge as PDF",
-    "intro": "A two-page card-size PDF (85.6 × 54 mm): front then back, ready to print.",
+    "intro": "The front of the badge, ready to print, in the format of your choice.",
     "cost": "{credits, plural, one {# credit} other {# credits}}",
     "balance": "Your balance: {credits, plural, one {# credit} other {# credits}}",
     "window": "{days, plural, one {Free re-exports for # day} other {Free re-exports for # days}} after payment.",
@@ -213,7 +177,14 @@
     "revokeBody": "The verification page will show that the badge is no longer valid, and it can no longer be exported. Revocation is permanent.",
     "revokeConfirm": "Revoke permanently",
     "revokeDone": "Badge revoked.",
-    "revokeError": "The badge could not be revoked. Try again."
+    "revokeError": "The badge could not be revoked. Try again.",
+    "formatLabel": "Print format",
+    "format": {
+      "card": "Card (85.6 × 54 mm)",
+      "cardHint": "For PVC card printers: one page at the exact badge size.",
+      "a4": "A4 sheet",
+      "a4Hint": "For an office printer: actual-size badge with crop marks. Print at 100%."
+    }
   },
   "verify": {
     "title": "Badge verification",

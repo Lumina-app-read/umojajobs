@@ -34,8 +34,6 @@
     "reload": "Recharger",
     "form": "Saisie",
     "preview": "Aperçu",
-    "front": "Recto",
-    "back": "Verso",
     "previewHint": "Aperçu à l’échelle d’une carte (85,6 × 54 mm). Le PDF exporté, prêt à imprimer, n’a pas de filigrane.",
     "optional": "(facultatif)",
     "delete": "Supprimer le badge",
@@ -60,22 +58,6 @@
         "label": "Activité ou slogan",
         "placeholder": "Ex. : Transport et entreposage"
       },
-      "companyPhone": {
-        "label": "Téléphone de la société",
-        "placeholder": "Ex. : +221 33 800 00 00"
-      },
-      "companyEmail": {
-        "label": "Email de la société",
-        "placeholder": "Ex. : contact@societe.com"
-      },
-      "companyWebsite": {
-        "label": "Site web",
-        "placeholder": "Ex. : https://www.societe.com"
-      },
-      "companyAddress": {
-        "label": "Adresse",
-        "placeholder": "Ex. : Route de Rufisque, Dakar"
-      },
       "fullName": {
         "label": "Nom et post-nom",
         "placeholder": "Ex. : MUKENDI KABONGO Jean"
@@ -85,28 +67,16 @@
         "placeholder": "Ex. : Responsable des opérations"
       },
       "department": {
-        "label": "Service",
+        "label": "Département",
         "placeholder": "Ex. : Exploitation"
       },
       "employeeId": {
         "label": "Matricule",
         "placeholder": "Ex. : LO-2041"
       },
-      "holderPhone": {
-        "label": "Téléphone professionnel",
-        "placeholder": "Ex. : +221 77 000 00 00"
-      },
-      "holderEmail": {
-        "label": "Email professionnel",
-        "placeholder": "Ex. : awa.diallo@societe.com"
-      },
       "validUntil": {
         "label": "Valide jusqu’au",
         "placeholder": "Choisir la date"
-      },
-      "returnNotice": {
-        "label": "Message au verso",
-        "placeholder": "Ex. : Merci de rapporter ce badge à l’accueil de la société."
       },
       "template": "Modèle",
       "color": "Couleur principale",
@@ -120,9 +90,6 @@
       "minimal": "Épuré"
     },
     "errors": {
-      "email": "Adresse email invalide.",
-      "phone": "Numéro de téléphone invalide.",
-      "website": "Le lien doit commencer par https://",
       "date": "Choisissez la date dans le calendrier.",
       "maxLength": "Texte trop long."
     },
@@ -162,13 +129,10 @@
   },
   "card": {
     "employeeId": "Matricule",
-    "department": "Service",
+    "department": "Département",
     "validUntil": "Valide jusqu’au",
-    "holderContact": "Contact du titulaire",
     "companyContact": "Société",
-    "scan": "Scannez pour vérifier ce badge",
     "createdOn": "Badge créé sur Umoja Jobs",
-    "defaultNotice": "Ce badge est personnel. Si vous le trouvez, merci de le rapporter à la société émettrice.",
     "photoMissing": "Photo",
     "logoMissing": "Logo",
     "namePlaceholder": "Nom du titulaire",
@@ -184,7 +148,7 @@
   "export": {
     "button": "Exporter en PDF",
     "title": "Exporter le badge en PDF",
-    "intro": "Un PDF de deux pages au format carte (85,6 × 54 mm) : le recto puis le verso, prêts à imprimer.",
+    "intro": "Le recto du badge, prêt à imprimer, au format de votre choix.",
     "cost": "{credits, plural, one {# crédit} other {# crédits}}",
     "balance": "Votre solde : {credits, plural, one {# crédit} other {# crédits}}",
     "window": "{days, plural, one {Ré-exports gratuits pendant # jour} other {Ré-exports gratuits pendant # jours}} après le paiement.",
@@ -213,7 +177,14 @@
     "revokeBody": "La page de vérification indiquera que le badge n’est plus valable et il ne pourra plus être exporté. Cette révocation est définitive.",
     "revokeConfirm": "Révoquer définitivement",
     "revokeDone": "Badge révoqué.",
-    "revokeError": "Le badge n’a pas pu être révoqué. Réessayez."
+    "revokeError": "Le badge n’a pas pu être révoqué. Réessayez.",
+    "formatLabel": "Format d’impression",
+    "format": {
+      "card": "Carte (85,6 × 54 mm)",
+      "cardHint": "Pour les imprimantes à cartes PVC : une page au format exact du badge.",
+      "a4": "Feuille A4",
+      "a4Hint": "Pour une imprimante de bureau : badge à taille réelle avec traits de coupe. Imprimez à 100 %."
+    }
   },
   "verify": {
     "title": "Vérification d’un badge",

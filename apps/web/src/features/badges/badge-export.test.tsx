@@ -46,6 +46,13 @@ describe('export du badge', () => {
     expect(submit).toBeDisabled();
     await user.click(screen.getByRole('checkbox', { name: /Je certifie être autorisé/ }));
     expect(submit).toBeEnabled();
+    // Deux formats d'impression, la carte par défaut.
+    expect(screen.getByRole('radio', { name: /^Carte/ })).toHaveAttribute('aria-checked', 'true');
+    await user.click(screen.getByRole('radio', { name: /Feuille A4/ }));
+    expect(screen.getByRole('radio', { name: /Feuille A4/ })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
   });
 
   it('reste fermé sans prix fixé ou avec un solde insuffisant', async () => {
@@ -104,6 +111,7 @@ describe('export du badge', () => {
             {
               id: 'e1',
               status: 'ready',
+              format: 'card',
               charged: true,
               sizeBytes: 1000,
               createdAt: '2026-12-07T10:05:00.000Z',

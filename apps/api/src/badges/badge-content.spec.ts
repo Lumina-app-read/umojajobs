@@ -21,11 +21,22 @@ describe('contenu des badges', () => {
     expect(fields({ validUntil: '2027-02-29' })).toEqual(['validUntil']);
     expect(fields({ validUntil: '2028-02-29' })).toEqual([]);
     expect(fields({ accentColor: 'rgb(0,0,0)' })).toEqual(['accentColor']);
-    expect(fields({ company: { website: 'javascript:alert(1)' } })).toEqual(['company.website']);
     expect(fields({ showPhotoOnVerification: 'oui' })).toEqual(['showPhotoOnVerification']);
     expect(fields({ category: 'directeur' })).toEqual(['category']);
     expect(normalizeBadge({ category: 'visitor' }).content.category).toBe('visitor');
     expect(normalizeBadge({}).content.category).toBe('staff');
+  });
+
+  it('oublie les anciens champs du verso et les valeurs de mauvais type', () => {
+    const read = readBadgeContent({
+      returnNotice: 'ancien message',
+      company: { name: 'Logistique', phone: '+221 33 800 00 00' },
+      holder: { email: 'awa@exemple.com', employeeId: 42 },
+    });
+    expect(read).not.toHaveProperty('returnNotice');
+    expect(read.company).toEqual({ name: 'Logistique', tagline: '' });
+    expect(read.holder.employeeId).toBe('');
+    expect(read.holder).not.toHaveProperty('email');
   });
 
   it('complète un contenu enregistré incomplet', () => {
