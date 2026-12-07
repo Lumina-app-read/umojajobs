@@ -39,6 +39,7 @@ import { StudioPhotoService } from './studio-photo.service';
     RenderTokenService,
     { provide: PDF_RENDERER, useClass: ChromiumPdfRenderer },
   ],
-  exports: [StudioService],
+  // Le navigateur d'impression et les jetons servent aussi aux badges (un seul Chromium).
+  exports: [StudioService, PDF_RENDERER, RenderTokenService],
 })
 export class StudioModule {}

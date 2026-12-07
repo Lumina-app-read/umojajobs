@@ -407,7 +407,8 @@
         "ai_generate_thank_you": "AI: thank-you letter",
         "ai_regenerate_section": "AI: section regeneration",
         "ai_improve_text": "AI: text improvement",
-        "doc_bundle": "Combined file (single PDF)"
+        "doc_bundle": "Combined file (single PDF)",
+        "doc_badge": "Professional badge (front and back PDF)"
       },
       "grant": {
         "title": "Grant free credits",

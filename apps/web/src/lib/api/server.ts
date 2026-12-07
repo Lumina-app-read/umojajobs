@@ -3,6 +3,7 @@ import {
   type AdminEmailsPage,
   type BadgeResponse,
   type BadgeSummary,
+  type BadgeVerification,
   type AdminOverview,
   type NotificationEmailStatus,
   type PlatformStatus,
@@ -370,6 +371,21 @@ export async function getBundles(): Promise<BundleSummary[] | null> {
 export async function getBadges(): Promise<BadgeSummary[] | null> {
   const result = await serverGet<BadgeSummary[]>('/me/badges').catch(() => null);
   return result?.data ?? null;
+}
+
+/**
+ * Vérification publique d'un badge (code QR). « unknown » : aucun badge émis avec ce code ;
+ * null : service indisponible. Jamais mise en cache (une révocation doit se voir tout de suite).
+ */
+export async function getBadgeVerification(
+  token: string,
+): Promise<BadgeVerification | 'unknown' | null> {
+  const result = await serverGet<BadgeVerification>(
+    `/badges/verify/${encodeURIComponent(token)}`,
+  ).catch(() => null);
+  if (!result) return null;
+  if (result.status === 404 || result.status === 400) return 'unknown';
+  return result.data;
 }
 
 /** Un badge (null s'il n'existe pas ou n'appartient pas à l'utilisateur). */

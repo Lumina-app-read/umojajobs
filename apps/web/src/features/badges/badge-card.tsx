@@ -26,6 +26,10 @@ export interface BadgeCardProps {
   images: Partial<Record<BadgeImageSlot, string>>;
   /** Adresse complète de la page de vérification, encodée dans le code QR. */
   verificationUrl: string;
+  /** Impression : rectangle exact de la carte, sans arrondi ni ombre. */
+  variant?: 'screen' | 'print';
+  /** Filigrane diagonal de l'aperçu (« APERÇU ») : une capture d'écran ne vaut pas un badge. */
+  watermark?: string;
   className?: string;
 }
 
@@ -111,9 +115,22 @@ export function BadgeCard(props: BadgeCardProps) {
       <div
         lang={props.language}
         style={style}
-        className="relative aspect-[85.6/54] w-full overflow-hidden rounded-[3.7cqw] bg-white font-sans text-[#0b1220] shadow-[0_0_0_1px_rgb(15_23_42/0.08)] select-none"
+        className={cn(
+          'relative aspect-[85.6/54] w-full overflow-hidden bg-white font-sans text-[#0b1220] select-none',
+          props.variant !== 'print' && 'rounded-[3.7cqw] shadow-[0_0_0_1px_rgb(15_23_42/0.08)]',
+        )}
       >
         {props.side === 'front' ? <Front {...props} /> : <Back {...props} />}
+        {props.watermark && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 grid place-items-center overflow-hidden"
+          >
+            <span className="-rotate-[18deg] rounded-[1cqw] border-[0.5cqw] border-[#0b1220]/25 px-[3cqw] py-[0.6cqw] text-[9cqw] font-extrabold tracking-[0.2em] text-[#0b1220]/20 uppercase">
+              {props.watermark}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -142,7 +159,7 @@ function Identity({ content, labels, language }: BadgeCardProps) {
     <dl className="grid grid-cols-[22cqw_minmax(0,1fr)] content-start gap-x-[1.6cqw] gap-y-[1.5cqw]">
       {rows.map((row) => (
         <div key={row.key} className="contents">
-          <dt className="flex min-w-0 items-end gap-[0.6cqw] self-start pt-[0.6cqw] text-[1.95cqw] leading-[1.2] font-semibold tracking-[0.04em] text-[#475569] uppercase">
+          <dt className="flex min-w-0 items-end gap-[0.6cqw] self-start pt-[0.9cqw] text-[1.95cqw] leading-[1.2] font-semibold tracking-[0.04em] text-[#475569] uppercase">
             <span className="shrink-0">{row.label}</span>
             <span
               aria-hidden="true"

@@ -57,6 +57,7 @@ import { formatDateValue, today } from '@/lib/calendar';
 import { cn } from '@/lib/cn';
 import { Section } from '@/features/studio/form-section';
 import { BadgeCard } from './badge-card';
+import { BadgeExportButton, BadgeExports, RevokeBadgeButton } from './badge-export';
 import { badgeImageUrl, BadgeLogoField, BadgePhotoField } from './badge-images';
 import { type BadgeIssue, validateBadge } from './badge-validation';
 import { type BadgeLabels } from './card-labels';
@@ -257,9 +258,11 @@ export function BadgeEditor({
               {t('reload')}
             </Button>
           )}
+          <RevokeBadgeButton badge={badge} onRevoked={setBadge} />
           <Button variant="ghost" size="sm" icon={Trash2} onClick={() => setDeleting('open')}>
             {t('delete')}
           </Button>
+          <BadgeExportButton badge={badge} ready={state === 'saved'} onExported={setBadge} />
         </div>
       </div>
 
@@ -642,10 +645,16 @@ export function BadgeEditor({
               <figcaption className="text-xs font-semibold tracking-wide text-fg-subtle uppercase">
                 {t(side)}
               </figcaption>
-              <BadgeCard {...cardProps} side={side} className="drop-shadow-md" />
+              <BadgeCard
+                {...cardProps}
+                side={side}
+                watermark={t('watermark')}
+                className="drop-shadow-md"
+              />
             </figure>
           ))}
           <p className="text-xs text-fg-subtle">{t('previewHint')}</p>
+          <BadgeExports badge={badge} siteUrl={siteUrl} />
         </aside>
       </div>
 

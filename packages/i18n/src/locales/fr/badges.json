@@ -36,7 +36,7 @@
     "preview": "Aperçu",
     "front": "Recto",
     "back": "Verso",
-    "previewHint": "Aperçu à l’échelle d’une carte (85,6 × 54 mm). L’export PDF prêt à imprimer arrive à l’étape suivante.",
+    "previewHint": "Aperçu à l’échelle d’une carte (85,6 × 54 mm). Le PDF exporté, prêt à imprimer, n’a pas de filigrane.",
     "optional": "(facultatif)",
     "delete": "Supprimer le badge",
     "deleteTitle": "Supprimer ce badge ?",
@@ -135,7 +135,8 @@
       "contractorHint": "Prestataires et sous-traitants : bande orange « CONTRACTOR ».",
       "visitor": "Visiteur",
       "visitorHint": "Visites ponctuelles : bande rouge « VISITOR »."
-    }
+    },
+    "watermark": "Aperçu"
   },
   "images": {
     "photo": "Photo du titulaire",
@@ -178,6 +179,69 @@
       "staff": "STAFF",
       "contractor": "CONTRACTOR",
       "visitor": "VISITOR"
+    }
+  },
+  "export": {
+    "button": "Exporter en PDF",
+    "title": "Exporter le badge en PDF",
+    "intro": "Un PDF de deux pages au format carte (85,6 × 54 mm) : le recto puis le verso, prêts à imprimer.",
+    "cost": "{credits, plural, one {# crédit} other {# crédits}}",
+    "balance": "Votre solde : {credits, plural, one {# crédit} other {# crédits}}",
+    "window": "{days, plural, one {Ré-exports gratuits pendant # jour} other {Ré-exports gratuits pendant # jours}} après le paiement.",
+    "covered": "Ré-export gratuit jusqu’au {date} : aucun crédit ne sera débité.",
+    "priceMissing": "L’export des badges n’est pas encore ouvert : son prix n’a pas été fixé.",
+    "short": "Votre solde ne suffit pas pour cet export.",
+    "buyCredits": "Acheter des crédits",
+    "declarationTitle": "Déclaration",
+    "declaration": "Je certifie être autorisé(e) à utiliser le nom et le logo de cette société, et que les informations de ce badge sont exactes.",
+    "submit": "Exporter ({credits, plural, one {# crédit} other {# crédits}})",
+    "submitFree": "Exporter gratuitement",
+    "cancel": "Annuler",
+    "done": "Badge exporté : le téléchargement commence.",
+    "history": "Exports du badge",
+    "historyEmpty": "Aucun export pour le moment. Le badge sera émis à son premier export.",
+    "issued": "Émis",
+    "notIssued": "Non émis",
+    "revoked": "Révoqué",
+    "paid": "Payé",
+    "free": "Ré-export gratuit",
+    "download": "Télécharger",
+    "downloadError": "Le PDF n’a pas pu être téléchargé. Réessayez.",
+    "verificationLink": "Voir la page de vérification",
+    "revoke": "Révoquer",
+    "revokeTitle": "Révoquer ce badge ?",
+    "revokeBody": "La page de vérification indiquera que le badge n’est plus valable et il ne pourra plus être exporté. Cette révocation est définitive.",
+    "revokeConfirm": "Révoquer définitivement",
+    "revokeDone": "Badge révoqué.",
+    "revokeError": "Le badge n’a pas pu être révoqué. Réessayez."
+  },
+  "verify": {
+    "title": "Vérification d’un badge",
+    "intro": "Résultat de la lecture du code QR imprimé au verso du badge.",
+    "holder": "Titulaire du badge",
+    "photoAlt": "Photo de {name}",
+    "issuedAt": "Émis le",
+    "revokedAt": "Révoqué le",
+    "unavailable": "La vérification est momentanément indisponible. Réessayez dans quelques instants.",
+    "disclaimer": "Informations déclarées par le titulaire lors de la création du badge, sans vérification par la société ni par Umoja Jobs.",
+    "checkedAt": "Vérifié le {date}.",
+    "status": {
+      "valid": {
+        "title": "Badge valide",
+        "body": "Ce badge a été émis sur Umoja Jobs et n’a pas été révoqué."
+      },
+      "expired": {
+        "title": "Badge expiré",
+        "body": "La date de validité de ce badge est dépassée."
+      },
+      "revoked": {
+        "title": "Badge révoqué",
+        "body": "Son titulaire a révoqué ce badge : il n’est plus valable."
+      },
+      "unknown": {
+        "title": "Badge introuvable",
+        "body": "Ce code ne correspond à aucun badge émis sur Umoja Jobs. Le badge présenté peut être une contrefaçon."
+      }
     }
   }
 }

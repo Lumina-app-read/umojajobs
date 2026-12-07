@@ -686,6 +686,8 @@ enum CreditService {
   doc_pack
   /// Dossier rassemblé : fichiers de l'utilisateur réunis en un seul PDF (22 novembre 2026).
   doc_bundle
+  /// Badge professionnel : export PDF recto et verso (7 décembre 2026).
+  doc_badge
   /// Génération complète d'un document par l'IA (décision du 13 novembre 2026).
   ai_generate_cv
   ai_generate_cover_letter
@@ -836,15 +838,16 @@ model CreditMovement {
   reason         String?            @db.VarChar(500)
   createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  jobUnlock            JobUnlock?
-  careerDocumentPasses CareerDocumentPass[]
-  careerDocumentPack   CareerDocumentPack?
-  documentBundlePass   DocumentBundlePass?
-  aiGenerationCharge   AiGeneration?         @relation("AiGenerationCharge")
-  aiGenerationRefund   AiGeneration?         @relation("AiGenerationRefund")
-  account              CreditAccount         @relation(fields: [accountId], references: [id], onDelete: Restrict)
-  actor                User?                 @relation("CreditMovementActor", fields: [actorId], references: [id], onDelete: Restrict)
-  allocations          CreditLotAllocation[]
+  jobUnlock             JobUnlock?
+  careerDocumentPasses  CareerDocumentPass[]
+  careerDocumentPack    CareerDocumentPack?
+  documentBundlePass    DocumentBundlePass?
+  professionalBadgePass ProfessionalBadgePass?
+  aiGenerationCharge    AiGeneration?          @relation("AiGenerationCharge")
+  aiGenerationRefund    AiGeneration?          @relation("AiGenerationRefund")
+  account               CreditAccount          @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  actor                 User?                  @relation("CreditMovementActor", fields: [actorId], references: [id], onDelete: Restrict)
+  allocations           CreditLotAllocation[]
 
   @@index([accountId, createdAt(sort: Desc)])
   @@map("credit_movements")
@@ -1664,14 +1667,64 @@ model ProfessionalBadge {
   secondaryLogoStorageKey String?   @map("secondary_logo_storage_key") @db.VarChar(300)
   /// Jeton de la page de vérification, imprimé dans le code QR : impossible à deviner.
   verificationToken       String    @unique @map("verification_token") @db.VarChar(64)
+  /// Révocation définitive : la page de vérification l'indique et l'export est fermé.
+  revokedAt               DateTime? @map("revoked_at") @db.Timestamptz(3)
   /// Version optimiste : une modification concurrente est refusée.
   version                 Int       @default(1)
   createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt               DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt               DateTime? @map("deleted_at") @db.Timestamptz(3)
 
-  user User @relation("ProfessionalBadgeOwner", fields: [userId], references: [id], onDelete: Restrict)
+  user    User                      @relation("ProfessionalBadgeOwner", fields: [userId], references: [id], onDelete: Restrict)
+  passes  ProfessionalBadgePass[]
+  exports ProfessionalBadgeExport[]
 
   @@index([userId, deletedAt, updatedAt(sort: Desc)])
   @@map("professional_badges")
+}
+
+/// Paiement d'un badge : ouvre une période de ré-exports gratuits (comme les documents du Studio).
+model ProfessionalBadgePass {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  badgeId    String   @map("badge_id") @db.Uuid
+  credits    Int
+  movementId String   @unique @map("movement_id") @db.Uuid
+  valueUsd   Decimal  @map("value_usd") @db.Decimal(20, 6)
+  validUntil DateTime @map("valid_until") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  badge    ProfessionalBadge         @relation(fields: [badgeId], references: [id], onDelete: Restrict)
+  movement CreditMovement            @relation(fields: [movementId], references: [id], onDelete: Restrict)
+  exports  ProfessionalBadgeExport[]
+
+  @@index([badgeId, createdAt(sort: Desc)])
+  @@map("professional_badge_passes")
+}
+
+/// Export PDF d'un badge (recto et verso au format carte), avec la déclaration d'autorisation.
+model ProfessionalBadgeExport {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  badgeId            String             @map("badge_id") @db.Uuid
+  passId             String             @map("pass_id") @db.Uuid
+  /// Clé fournie par le navigateur : un double clic ne crée pas deux exports.
+  idempotencyKey     String             @map("idempotency_key") @db.VarChar(100)
+  /// Vrai si cet export a déclenché le paiement (les ré-exports couverts valent faux).
+  charged            Boolean
+  title              String             @db.VarChar(120)
+  /// Déclaration : l'utilisateur est autorisé à utiliser le nom et le logo de la société.
+  declarationVersion String             @map("declaration_version") @db.VarChar(20)
+  declaredAt         DateTime           @map("declared_at") @db.Timestamptz(3)
+  status             CareerExportStatus @default(pending)
+  storageKey         String?            @map("storage_key") @db.VarChar(300)
+  sizeBytes          Int?               @map("size_bytes")
+  failureReason      String?            @map("failure_reason") @db.VarChar(120)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  completedAt        DateTime?          @map("completed_at") @db.Timestamptz(3)
+
+  badge ProfessionalBadge     @relation(fields: [badgeId], references: [id], onDelete: Restrict)
+  pass  ProfessionalBadgePass @relation(fields: [passId], references: [id], onDelete: Restrict)
+
+  @@unique([badgeId, idempotencyKey])
+  @@index([badgeId, createdAt(sort: Desc)])
+  @@map("professional_badge_exports")
 }

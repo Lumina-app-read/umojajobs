@@ -49,6 +49,7 @@ const DOCUMENT_SERVICES: readonly CreditService[] = [
   'doc_other_letter',
   'doc_pack',
   'doc_bundle',
+  'doc_badge',
 ];
 
 /** Compte de produits crédité par la consommation d'un service (débité par son remboursement). */

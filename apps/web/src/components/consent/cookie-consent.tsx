@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -62,7 +63,10 @@ export function CookieConsent() {
     setPreferencesOpen(false);
   };
   const current = record === UNKNOWN ? null : record;
-  const showBanner = record === null && !preferencesOpen;
+  // Pages d'impression (PDF du Studio et des badges) : ouvertes par le Chromium de l'API, sans
+  // cookie de consentement. La fenêtre ne doit jamais s'y afficher, donc jamais dans un PDF.
+  const printing = (usePathname() ?? '').includes('/print/');
+  const showBanner = record === null && !preferencesOpen && !printing;
 
   return (
     <>
@@ -71,7 +75,7 @@ export function CookieConsent() {
           aria-labelledby="cookie-banner-title"
           aria-describedby="cookie-banner-body"
           className={cn(
-            'fixed inset-x-0 bottom-0 z-40 animate-sheet-up border-t border-line bg-surface-raised p-5 shadow-lg',
+            'fixed inset-x-0 bottom-0 z-40 animate-sheet-up print:hidden border-t border-line bg-surface-raised p-5 shadow-lg',
             'rounded-t-2xl pb-[max(1.25rem,env(safe-area-inset-bottom))]',
             'sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[26rem] sm:rounded-xl sm:border sm:pb-5',
           )}

@@ -118,12 +118,76 @@ export interface BadgeSummary {
   updatedAt: string;
 }
 
+/** Version de la déclaration d'autorisation acceptée avant chaque export (conservée). */
+export const BADGE_DECLARATION_VERSION = '2026-12-07';
+
+export type BadgeExportStatus = 'pending' | 'ready' | 'failed';
+
+export interface BadgeExportSummary {
+  id: string;
+  status: BadgeExportStatus;
+  /** Vrai si l'export a déclenché le paiement (faux pour un ré-export gratuit). */
+  charged: boolean;
+  sizeBytes: number | null;
+  createdAt: string;
+}
+
 export interface BadgeResponse extends BadgeSummary {
   content: BadgeContent;
   images: BadgeImages;
   /** Chemin de la page de vérification (sans langue), encodé dans le code QR du verso. */
   verificationPath: string;
   version: number;
+  /** Révocation définitive (la page de vérification l'indique) ; null si actif. */
+  revokedAt: string | null;
+  /** Au moins un export abouti : le badge est émis et la page de vérification répond. */
+  issued: boolean;
+  exports: BadgeExportSummary[];
+  /** Prix d'un export en crédits ; null tant que l'administration ne l'a pas fixé. */
+  cost: number | null;
+  balance: number;
+  /** Fin de la période de ré-exports gratuits ouverte par le dernier paiement. */
+  coveredUntil: string | null;
+  reexportWindowDays: number;
+}
+
+export interface BadgeExportInput {
+  idempotencyKey: string;
+  /** L'utilisateur certifie être autorisé à utiliser le nom et le logo de la société. */
+  declarationAccepted: true;
+}
+
+export interface BadgeExportResponse {
+  id: string;
+  status: BadgeExportStatus;
+  badge: BadgeResponse;
+}
+
+/** Données de la page d'impression, lues par Chromium avec un jeton signé (aucune session). */
+export interface BadgeRenderData {
+  language: Locale;
+  templateKey: BadgeTemplate;
+  content: BadgeContent;
+  /** Images en data URI (la page d'impression n'a pas accès au stockage privé). */
+  images: Partial<Record<BadgeImageSlot, string>>;
+  verificationUrl: string;
+}
+
+export type BadgeVerificationStatus = 'valid' | 'expired' | 'revoked';
+
+/** Page publique de vérification (code QR) : le strict nécessaire pour reconnaître le titulaire. */
+export interface BadgeVerification {
+  status: BadgeVerificationStatus;
+  holderName: string;
+  jobTitle: string;
+  companyName: string;
+  category: BadgeCategory;
+  validUntil: string;
+  /** Date du premier export abouti. */
+  issuedAt: string;
+  revokedAt: string | null;
+  /** La photo est servie seulement si le titulaire l'a choisi et que le badge n'est pas révoqué. */
+  hasPhoto: boolean;
 }
 
 export interface BadgeCreateInput {

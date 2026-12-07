@@ -7,7 +7,9 @@ import {
   type BadgeSummary,
   emptyBadgeContent,
 } from '@opportinities/shared';
+import type Redis from 'ioredis';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { REDIS_CLIENT } from '../src/redis/redis.module';
 import { StorageService } from '../src/storage/storage.service';
 import { createTestApp } from './create-test-app';
 import { ApiClient, registrationPayload, STRONG_PASSWORD, uniqueEmail } from './support/api-client';
@@ -54,6 +56,7 @@ describe('Badges professionnels (intégration)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let storage: StorageService;
+  let redis: Redis;
 
   async function member(): Promise<{ api: ApiClient; userId: string }> {
     const email = uniqueEmail('badge');
@@ -80,6 +83,12 @@ describe('Badges professionnels (intégration)', () => {
     app = await createTestApp();
     prisma = app.get(PrismaService);
     storage = app.get(StorageService);
+    redis = app.get<Redis>(REDIS_CLIENT);
+  });
+
+  // Limites par adresse (inscriptions, exports) remises à zéro : chaque test part d'un état propre.
+  beforeEach(async () => {
+    await redis.flushdb();
   });
 
   afterAll(async () => {

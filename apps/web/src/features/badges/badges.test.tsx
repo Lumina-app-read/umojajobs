@@ -104,6 +104,16 @@ describe('badge : rendu recto et verso', () => {
     expect(container.querySelector('[lang="en"]')).not.toBeNull();
   });
 
+  it('aperçu avec filigrane ; impression sans filigrane ni arrondi', () => {
+    const { container, unmount } = render(<BadgeCard {...props({ watermark: 'Aperçu' })} />);
+    expect(screen.getByText('Aperçu')).toBeInTheDocument();
+    expect(container.querySelector('[lang]')?.className).toContain('rounded-');
+    unmount();
+    const printed = render(<BadgeCard {...props({ variant: 'print' })} />);
+    expect(screen.queryByText('Aperçu')).toBeNull();
+    expect(printed.container.querySelector('[lang]')?.className).not.toContain('rounded-');
+  });
+
   it('choisit un texte lisible sur la couleur principale', () => {
     expect(readableTextOn('#1d4ed8')).toBe('#ffffff');
     expect(readableTextOn('#0f172a')).toBe('#ffffff');

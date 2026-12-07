@@ -22,6 +22,7 @@ import {
 } from '@opportinities/shared';
 import { uuidv7 } from '../common/uuid-v7';
 import { type Prisma, type ProfessionalBadge } from '../generated/prisma/client';
+import { FinancialSettingsService } from '../finance/financial-settings.service';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   type ImageFit,
@@ -69,7 +70,13 @@ function toSummary(row: ProfessionalBadge): BadgeSummary {
   };
 }
 
-function toResponse(row: ProfessionalBadge): BadgeResponse {
+/** Partie de la réponse tirée de la ligne seule ; le service y ajoute exports, prix et solde. */
+type BadgeBase = Omit<
+  BadgeResponse,
+  'issued' | 'exports' | 'cost' | 'balance' | 'coveredUntil' | 'reexportWindowDays'
+>;
+
+function toBase(row: ProfessionalBadge): BadgeBase {
   return {
     ...toSummary(row),
     content: readBadgeContent(row.content),
@@ -80,6 +87,7 @@ function toResponse(row: ProfessionalBadge): BadgeResponse {
     },
     verificationPath: `/verify/badge/${row.verificationToken}`,
     version: row.version,
+    revokedAt: row.revokedAt?.toISOString() ?? null,
   };
 }
 
@@ -94,7 +102,46 @@ export class BadgesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+    private readonly settings: FinancialSettingsService,
   ) {}
+
+  /** Réponse complète : exports récents, prix en vigueur, solde et période de ré-export. */
+  async respond(userId: string, row: ProfessionalBadge): Promise<BadgeResponse> {
+    const [exports, issued, account, cost, pass, windowDays] = await Promise.all([
+      this.prisma.professionalBadgeExport.findMany({
+        where: { badgeId: row.id },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+      }),
+      this.prisma.professionalBadgeExport.count({ where: { badgeId: row.id, status: 'ready' } }),
+      this.prisma.creditAccount.findUnique({ where: { userId }, select: { balance: true } }),
+      this.settings.requireCost('doc_badge').catch(() => null),
+      this.prisma.professionalBadgePass.findFirst({
+        where: { badgeId: row.id },
+        orderBy: { createdAt: 'desc' },
+        select: { validUntil: true },
+      }),
+      this.settings
+        .require('studio_reexport_window_days')
+        .then((value) => value.toNumber())
+        .catch(() => 0),
+    ]);
+    return {
+      ...toBase(row),
+      issued: issued > 0,
+      exports: exports.map((item) => ({
+        id: item.id,
+        status: item.status,
+        charged: item.charged,
+        sizeBytes: item.sizeBytes,
+        createdAt: item.createdAt.toISOString(),
+      })),
+      cost,
+      balance: account?.balance ?? 0,
+      coveredUntil: pass && pass.validUntil > new Date() ? pass.validUntil.toISOString() : null,
+      reexportWindowDays: windowDays,
+    };
+  }
 
   async list(userId: string): Promise<BadgeSummary[]> {
     const rows = await this.prisma.professionalBadge.findMany({
@@ -121,11 +168,11 @@ export class BadgesService {
         verificationToken: randomBytes(24).toString('base64url'),
       },
     });
-    return toResponse(row);
+    return this.respond(userId, row);
   }
 
   async get(userId: string, id: string): Promise<BadgeResponse> {
-    return toResponse(await this.find(userId, id));
+    return this.respond(userId, await this.find(userId, id));
   }
 
   async update(userId: string, id: string, input: BadgeUpdateInput): Promise<BadgeResponse> {
@@ -158,9 +205,21 @@ export class BadgesService {
     return this.get(userId, id);
   }
 
-  /** Suppression : le badge disparaît et ses images sont effacées du stockage. */
+  /**
+   * Suppression : le badge disparaît (la page de vérification ne répond plus), ses images et
+   * ses PDF sont effacés du stockage ; les paiements restent pour la comptabilité.
+   */
   async remove(userId: string, id: string): Promise<void> {
     const badge = await this.find(userId, id);
+    const exported = await this.prisma.professionalBadgeExport.findMany({
+      where: { badgeId: badge.id, storageKey: { not: null } },
+      select: { storageKey: true },
+    });
+    await this.prisma.professionalBadgeExport.updateMany({
+      where: { badgeId: badge.id },
+      data: { storageKey: null },
+    });
+    for (const row of exported) await this.discard(row.storageKey);
     await this.prisma.professionalBadge.update({
       where: { id: badge.id },
       data: {
@@ -173,6 +232,18 @@ export class BadgesService {
     for (const slot of Object.keys(IMAGE_COLUMN) as BadgeImageSlot[]) {
       await this.discard(badge[IMAGE_COLUMN[slot]]);
     }
+  }
+
+  /** Révocation définitive : la page de vérification l'affiche et aucun nouvel export n'est possible. */
+  async revoke(userId: string, id: string): Promise<BadgeResponse> {
+    const badge = await this.find(userId, id);
+    const row = badge.revokedAt
+      ? badge
+      : await this.prisma.professionalBadge.update({
+          where: { id: badge.id },
+          data: { revokedAt: new Date() },
+        });
+    return this.respond(userId, row);
   }
 
   async uploadImage(
@@ -203,7 +274,7 @@ export class BadgesService {
       data: { [IMAGE_COLUMN[slot]]: key },
     });
     await this.discard(badge[IMAGE_COLUMN[slot]]);
-    return toResponse(updated);
+    return this.respond(userId, updated);
   }
 
   /** Image pour l'aperçu de l'éditeur, réservée au propriétaire (jamais publique). */
@@ -227,10 +298,10 @@ export class BadgesService {
       data: { [IMAGE_COLUMN[slot]]: null },
     });
     await this.discard(badge[IMAGE_COLUMN[slot]]);
-    return toResponse(updated);
+    return this.respond(userId, updated);
   }
 
-  private async find(userId: string, id: string): Promise<ProfessionalBadge> {
+  async find(userId: string, id: string): Promise<ProfessionalBadge> {
     const badge = await this.prisma.professionalBadge.findFirst({
       where: { id, userId, deletedAt: null },
     });
