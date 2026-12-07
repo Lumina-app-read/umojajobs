@@ -104,7 +104,8 @@
       "settings": "Paramètres",
       "earnings": "Mes revenus",
       "credits": "Mes crédits",
-      "bundles": "Rassembler en PDF"
+      "bundles": "Rassembler en PDF",
+      "badges": "Badges professionnels"
     },
     "tabs": {
       "home": "Accueil",
@@ -651,7 +652,8 @@
         "registry": "Registres d'administration",
         "notifications": "Notifications",
         "landing": "Page d'accueil",
-        "emails": "Emails"
+        "emails": "Emails",
+        "badges": "Badges professionnels"
       }
     },
     "platform": {

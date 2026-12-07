@@ -101,5 +101,10 @@
   "CATEGORY_DUPLICATE": "Une catégorie porte déjà ce nom, ou le nombre maximal est atteint.",
   "CATEGORY_ORDER_CONFLICT": "La liste des catégories a changé. Rechargez la page.",
   "CATALOG_LAST_ACTIVE": "Il doit rester au moins un élément actif.",
-  "CITY_NOT_FOUND": "Cette ville est introuvable."
+  "CITY_NOT_FOUND": "Cette ville est introuvable.",
+  "BADGE_NOT_FOUND": "Badge introuvable.",
+  "BADGE_LIMIT": "Vous avez atteint le nombre maximal de badges. Supprimez-en un pour en créer un autre.",
+  "BADGE_VERSION_CONFLICT": "Ce badge a été modifié ailleurs. Rechargez la page pour retrouver la dernière version.",
+  "BADGE_IMAGE_INVALID": "Image refusée : choisissez une image JPEG, PNG ou WebP de 5 Mo au plus.",
+  "BADGE_IMAGE_NOT_FOUND": "Image introuvable."
 }

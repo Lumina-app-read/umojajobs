@@ -1,0 +1,138 @@
+import { type Locale } from './locales';
+
+/**
+ * Badge professionnel : carte au format ISO/CEI 7810 ID-1 (celui des cartes bancaires),
+ * horizontale, recto et verso. Chaque utilisateur crée ses propres badges.
+ */
+export const BADGE_CARD_MM = { width: 85.6, height: 54 } as const;
+
+export const BADGE_TEMPLATES = ['corporate', 'modern', 'minimal'] as const;
+export type BadgeTemplate = (typeof BADGE_TEMPLATES)[number];
+export const DEFAULT_BADGE_TEMPLATE: BadgeTemplate = 'corporate';
+
+/** Images d'un badge : photo du titulaire, logo principal et logo secondaire (partenaire, label). */
+export const BADGE_IMAGE_SLOTS = ['photo', 'logo', 'secondaryLogo'] as const;
+export type BadgeImageSlot = (typeof BADGE_IMAGE_SLOTS)[number];
+
+export const BADGE_LIMITS = {
+  badgesMax: 20,
+  titleMax: 120,
+  /** Champs courts : nom, poste, service, matricule, contacts. */
+  shortText: 80,
+  addressMax: 160,
+  noticeMax: 160,
+  imageMaxBytes: 5 * 1024 * 1024,
+  imageTypes: ['image/jpeg', 'image/png', 'image/webp'],
+  /** Photo enregistrée : portrait 3:4, recadrée par l'utilisateur. */
+  photo: { width: 600, height: 800 },
+  /** Logo enregistré : proportions et transparence conservées, dans ce cadre. */
+  logo: { width: 800, height: 400 },
+} as const;
+
+/** Formats vérifiés des deux côtés (navigateur et API). */
+export const BADGE_PATTERNS = {
+  email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+  phone: /^\+?[0-9 ().-]{6,25}$/,
+  website: /^https?:\/\/[^\s]+\.[^\s]+$/i,
+  color: /^#[0-9a-f]{6}$/i,
+  date: /^\d{4}-\d{2}-\d{2}$/,
+} as const;
+
+/** Couleurs proposées (la couleur reste libre). */
+export const BADGE_COLORS = [
+  '#1d4ed8',
+  '#0f172a',
+  '#047857',
+  '#b91c1c',
+  '#7c3aed',
+  '#c2410c',
+] as const;
+export const DEFAULT_BADGE_COLOR = BADGE_COLORS[0];
+
+export interface BadgeContent {
+  company: {
+    name: string;
+    tagline: string;
+    phone: string;
+    email: string;
+    website: string;
+    address: string;
+  };
+  holder: {
+    fullName: string;
+    jobTitle: string;
+    department: string;
+    employeeId: string;
+    phone: string;
+    email: string;
+  };
+  /** Fin de validité « AAAA-MM-JJ », ou chaîne vide. */
+  validUntil: string;
+  accentColor: string;
+  /** Message du verso pour qui trouve le badge. */
+  returnNotice: string;
+  /** La photo figure-t-elle sur la page de vérification publique ? */
+  showPhotoOnVerification: boolean;
+}
+
+export function emptyBadgeContent(): BadgeContent {
+  return {
+    company: { name: '', tagline: '', phone: '', email: '', website: '', address: '' },
+    holder: { fullName: '', jobTitle: '', department: '', employeeId: '', phone: '', email: '' },
+    validUntil: '',
+    accentColor: DEFAULT_BADGE_COLOR,
+    returnNotice: '',
+    showPhotoOnVerification: true,
+  };
+}
+
+/** Version de chaque image (change à chaque remplacement) ; null si absente. */
+export type BadgeImages = Record<BadgeImageSlot, { version: string } | null>;
+
+export interface BadgeSummary {
+  id: string;
+  title: string;
+  templateKey: BadgeTemplate;
+  language: Locale;
+  holderName: string;
+  companyName: string;
+  hasPhoto: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BadgeResponse extends BadgeSummary {
+  content: BadgeContent;
+  images: BadgeImages;
+  /** Chemin de la page de vérification (sans langue), encodé dans le code QR du verso. */
+  verificationPath: string;
+  version: number;
+}
+
+export interface BadgeCreateInput {
+  title: string;
+  language?: Locale;
+}
+
+export interface BadgeUpdateInput {
+  version: number;
+  title?: string;
+  language?: Locale;
+  templateKey?: BadgeTemplate;
+  content?: BadgeContent;
+}
+
+/**
+ * Couleur du texte posé sur une couleur de fond : blanc sur fond foncé, encre foncée sur fond
+ * clair (luminance relative WCAG), pour que le badge reste lisible quelle que soit la couleur.
+ */
+export function readableTextOn(hex: string): '#ffffff' | '#0b1220' {
+  if (!BADGE_PATTERNS.color.test(hex)) return '#ffffff';
+  const channel = (offset: number) => {
+    const value = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  // Contraste avec le blanc ≥ contraste avec l'encre : texte blanc.
+  return 1.05 / (luminance + 0.05) >= (luminance + 0.05) / 0.06 ? '#ffffff' : '#0b1220';
+}

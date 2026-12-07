@@ -14,6 +14,7 @@ import { FinanceModule } from './finance/finance.module';
 import { JobsModule } from './jobs/jobs.module';
 import { UnlocksModule } from './unlocks/unlocks.module';
 import { PaymentsModule } from './payments/payments.module';
+import { BadgesModule } from './badges/badges.module';
 import { BundlesModule } from './bundles/bundles.module';
 import { StudioModule } from './studio/studio.module';
 import { AuditModule } from './audit/audit.module';
@@ -70,6 +71,7 @@ import { StorageModule } from './storage/storage.module';
     PaymentsModule,
     StudioModule,
     BundlesModule,
+    BadgesModule,
     UsersModule,
     CatalogModule,
     NotificationsModule,

@@ -1,0 +1,130 @@
+{
+  "title": "Badges professionnels",
+  "intro": "Créez votre badge au format carte, recto et verso : votre photo, le logo de votre société, vos identifiants et un code QR de vérification.",
+  "empty": "Aucun badge pour le moment",
+  "emptyBody": "Créez votre premier badge : la saisie et l’aperçu sont gratuits.",
+  "create": "Nouveau badge",
+  "createTitle": "Créer un badge",
+  "createIntro": "Donnez-lui un nom pour le retrouver. Vous pourrez tout modifier ensuite.",
+  "createSubmit": "Créer le badge",
+  "cancel": "Annuler",
+  "updated": "Modifié le {date}",
+  "open": "Ouvrir",
+  "noHolder": "Titulaire non renseigné",
+  "fields": {
+    "title": { "label": "Nom du badge", "placeholder": "Ex. : Badge Logistique Ouest" },
+    "language": { "label": "Langue des mentions du badge" }
+  },
+  "languages": { "fr": "Français", "en": "English" },
+  "editor": {
+    "backToList": "Mes badges",
+    "saved": "Enregistré",
+    "saving": "Enregistrement…",
+    "unsaved": "Modifications non enregistrées",
+    "invalid": "Corrigez les champs signalés",
+    "conflict": "Ce badge a été modifié ailleurs.",
+    "reload": "Recharger",
+    "form": "Saisie",
+    "preview": "Aperçu",
+    "front": "Recto",
+    "back": "Verso",
+    "previewHint": "Aperçu à l’échelle d’une carte (85,6 × 54 mm). L’export PDF prêt à imprimer arrive à l’étape suivante.",
+    "optional": "(facultatif)",
+    "delete": "Supprimer le badge",
+    "deleteTitle": "Supprimer ce badge ?",
+    "deleteBody": "Le badge, sa photo et ses logos seront définitivement effacés.",
+    "deleteConfirm": "Supprimer",
+    "deleteError": "Le badge n’a pas pu être supprimé. Réessayez.",
+    "sections": {
+      "company": "Société",
+      "companyHint": "Utilisez uniquement le nom et le logo d’une société qui vous y autorise.",
+      "holder": "Titulaire",
+      "holderHint": "Indiquez uniquement des informations exactes.",
+      "card": "Badge",
+      "appearance": "Présentation"
+    },
+    "fields": {
+      "companyName": { "label": "Nom de la société", "placeholder": "Ex. : Logistique Ouest SA" },
+      "companyTagline": {
+        "label": "Activité ou slogan",
+        "placeholder": "Ex. : Transport et entreposage"
+      },
+      "companyPhone": {
+        "label": "Téléphone de la société",
+        "placeholder": "Ex. : +221 33 800 00 00"
+      },
+      "companyEmail": {
+        "label": "Email de la société",
+        "placeholder": "Ex. : contact@societe.com"
+      },
+      "companyWebsite": { "label": "Site web", "placeholder": "Ex. : https://www.societe.com" },
+      "companyAddress": { "label": "Adresse", "placeholder": "Ex. : Route de Rufisque, Dakar" },
+      "fullName": { "label": "Nom complet", "placeholder": "Ex. : Awa Diallo" },
+      "jobTitle": { "label": "Poste", "placeholder": "Ex. : Responsable des opérations" },
+      "department": { "label": "Service", "placeholder": "Ex. : Exploitation" },
+      "employeeId": { "label": "Matricule", "placeholder": "Ex. : LO-2041" },
+      "holderPhone": {
+        "label": "Téléphone professionnel",
+        "placeholder": "Ex. : +221 77 000 00 00"
+      },
+      "holderEmail": {
+        "label": "Email professionnel",
+        "placeholder": "Ex. : awa.diallo@societe.com"
+      },
+      "validUntil": { "label": "Valide jusqu’au", "placeholder": "Choisir la date" },
+      "returnNotice": {
+        "label": "Message au verso",
+        "placeholder": "Ex. : Merci de rapporter ce badge à l’accueil de la société."
+      },
+      "template": "Modèle",
+      "color": "Couleur principale",
+      "colorCustom": "Couleur personnalisée",
+      "showPhotoOnVerification": "Afficher ma photo sur la page de vérification",
+      "showPhotoOnVerificationHint": "Le code QR du verso mène à une page qui confirme le badge. Vous choisissez si votre photo y figure."
+    },
+    "templates": { "corporate": "Entreprise", "modern": "Moderne", "minimal": "Épuré" },
+    "errors": {
+      "email": "Adresse email invalide.",
+      "phone": "Numéro de téléphone invalide.",
+      "website": "Le lien doit commencer par https://",
+      "date": "Choisissez la date dans le calendrier.",
+      "maxLength": "Texte trop long."
+    }
+  },
+  "images": {
+    "photo": "Photo du titulaire",
+    "photoHint": "Photo d’identité de face, sur fond clair. Elle reste privée et n’est jamais envoyée à l’IA.",
+    "takePhoto": "Prendre une photo",
+    "choosePhoto": "Choisir dans la galerie",
+    "logo": "Logo de la société",
+    "secondaryLogo": "Second logo",
+    "logoHint": "PNG transparent de préférence, 5 Mo au plus.",
+    "secondaryLogoHint": "Facultatif : partenaire, label ou certification.",
+    "addLogo": "Ajouter le logo",
+    "replace": "Remplacer",
+    "remove": "Retirer",
+    "uploading": "Envoi…",
+    "uploadError": "L’image n’a pas pu être envoyée. Réessayez.",
+    "removeError": "L’image n’a pas pu être retirée. Réessayez.",
+    "cropTitle": "Cadrer la photo",
+    "cropIntro": "Faites glisser la photo et réglez le zoom pour centrer le visage.",
+    "zoom": "Zoom",
+    "confirmCrop": "Utiliser cette photo",
+    "cancel": "Annuler",
+    "unreadable": "Cette image ne peut pas être lue. Choisissez une photo JPEG, PNG ou WebP."
+  },
+  "card": {
+    "employeeId": "Matricule",
+    "department": "Service",
+    "validUntil": "Valide jusqu’au",
+    "holderContact": "Contact du titulaire",
+    "companyContact": "Société",
+    "scan": "Scannez pour vérifier ce badge",
+    "createdOn": "Badge créé sur Umoja Jobs",
+    "defaultNotice": "Ce badge est personnel. Si vous le trouvez, merci de le rapporter à la société émettrice.",
+    "photoMissing": "Photo",
+    "logoMissing": "Logo",
+    "namePlaceholder": "Nom du titulaire",
+    "companyPlaceholder": "Nom de la société"
+  }
+}

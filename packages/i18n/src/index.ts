@@ -1,4 +1,5 @@
 import enAuth from './locales/en/auth.json';
+import enBadges from './locales/en/badges.json';
 import enBundles from './locales/en/bundles.json';
 import enCommon from './locales/en/common.json';
 import enEmails from './locales/en/emails.json';
@@ -10,6 +11,7 @@ import enRegistry from './locales/en/registry.json';
 import enStudio from './locales/en/studio.json';
 import enValidation from './locales/en/validation.json';
 import frAuth from './locales/fr/auth.json';
+import frBadges from './locales/fr/badges.json';
 import frBundles from './locales/fr/bundles.json';
 import frCommon from './locales/fr/common.json';
 import frEmails from './locales/fr/emails.json';
@@ -30,7 +32,7 @@ export type I18nLocale = (typeof I18N_LOCALES)[number];
 
 /**
  * Catalogues par langue et par espace de noms :
- * - interface web (next-intl) : common, auth, errors, validation, jobs, studio, bundles,
+ * - interface web (next-intl) : common, auth, errors, validation, jobs, studio, bundles, badges,
  *   landing ;
  * - emails transactionnels (API) : emails.
  * Format des messages : ICU (paramètres `{nom}`, pluriels), compatible next-intl.
@@ -44,6 +46,7 @@ export const CATALOGS = {
     jobs: frJobs,
     studio: frStudio,
     bundles: frBundles,
+    badges: frBadges,
     registry: frRegistry,
     notifications: frNotifications,
     landing: frLanding,
@@ -57,6 +60,7 @@ export const CATALOGS = {
     jobs: enJobs,
     studio: enStudio,
     bundles: enBundles,
+    badges: enBadges,
     registry: enRegistry,
     notifications: enNotifications,
     landing: enLanding,
@@ -88,7 +92,12 @@ export function getClientMessages(locale: I18nLocale) {
  */
 export function getStudioClientMessages(locale: I18nLocale) {
   const catalog = CATALOGS[locale];
-  return { ...getClientMessages(locale), studio: catalog.studio, bundles: catalog.bundles };
+  return {
+    ...getClientMessages(locale),
+    studio: catalog.studio,
+    bundles: catalog.bundles,
+    badges: catalog.badges,
+  };
 }
 
 /**
@@ -106,6 +115,7 @@ export function getWebMessages(locale: I18nLocale) {
     jobs: catalog.jobs,
     studio: catalog.studio,
     bundles: catalog.bundles,
+    badges: catalog.badges,
     notifications: catalog.notifications,
     landing: catalog.landing,
     registry: catalog.registry,

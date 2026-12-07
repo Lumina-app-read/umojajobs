@@ -18,3 +18,4 @@ export * from './audit';
 export * from './admin-overview';
 export * from './platform';
 export * from './bundles';
+export * from './badges';

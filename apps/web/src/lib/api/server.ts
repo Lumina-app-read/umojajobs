@@ -1,6 +1,8 @@
 import 'server-only';
 import {
   type AdminEmailsPage,
+  type BadgeResponse,
+  type BadgeSummary,
   type AdminOverview,
   type NotificationEmailStatus,
   type PlatformStatus,
@@ -361,6 +363,20 @@ export async function getCareerExports(
 /** Dossiers rassemblés de l'utilisateur (null si l'API ne répond pas). */
 export async function getBundles(): Promise<BundleSummary[] | null> {
   const result = await serverGet<BundleSummary[]>('/me/document-bundles').catch(() => null);
+  return result?.data ?? null;
+}
+
+/** Badges professionnels de l'utilisateur (null si l'API ne répond pas). */
+export async function getBadges(): Promise<BadgeSummary[] | null> {
+  const result = await serverGet<BadgeSummary[]>('/me/badges').catch(() => null);
+  return result?.data ?? null;
+}
+
+/** Un badge (null s'il n'existe pas ou n'appartient pas à l'utilisateur). */
+export async function getBadge(id: string): Promise<BadgeResponse | null> {
+  const result = await serverGet<BadgeResponse>(`/me/badges/${encodeURIComponent(id)}`).catch(
+    () => null,
+  );
   return result?.data ?? null;
 }
 

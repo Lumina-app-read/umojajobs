@@ -104,7 +104,8 @@
       "settings": "Settings",
       "earnings": "My earnings",
       "credits": "My credits",
-      "bundles": "Combine to PDF"
+      "bundles": "Combine to PDF",
+      "badges": "Professional badges"
     },
     "tabs": {
       "home": "Home",
@@ -651,7 +652,8 @@
         "registry": "Admin registries",
         "notifications": "Notifications",
         "landing": "Home page",
-        "emails": "Emails"
+        "emails": "Emails",
+        "badges": "Professional badges"
       }
     },
     "platform": {

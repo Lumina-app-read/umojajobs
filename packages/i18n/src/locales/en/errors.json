@@ -101,5 +101,10 @@
   "CATEGORY_DUPLICATE": "A category already has this name, or the maximum number is reached.",
   "CATEGORY_ORDER_CONFLICT": "The list of categories has changed. Reload the page.",
   "CATALOG_LAST_ACTIVE": "At least one item must stay active.",
-  "CITY_NOT_FOUND": "This city could not be found."
+  "CITY_NOT_FOUND": "This city could not be found.",
+  "BADGE_NOT_FOUND": "Badge not found.",
+  "BADGE_LIMIT": "You have reached the maximum number of badges. Delete one to create another.",
+  "BADGE_VERSION_CONFLICT": "This badge was changed elsewhere. Reload the page to get the latest version.",
+  "BADGE_IMAGE_INVALID": "Image rejected: choose a JPEG, PNG or WebP image of 5 MB at most.",
+  "BADGE_IMAGE_NOT_FOUND": "Image not found."
 }

@@ -219,6 +219,7 @@ model User {
   careerDocumentPasses  CareerDocumentPass[]    @relation("CareerDocumentPassUser")
   careerDocumentPacks   CareerDocumentPack[]    @relation("CareerDocumentPackUser")
   documentBundles       DocumentBundle[]        @relation("DocumentBundleOwner")
+  professionalBadges    ProfessionalBadge[]     @relation("ProfessionalBadgeOwner")
   notifications         Notification[]          @relation("NotificationRecipient")
   auditLogs             AuditLog[]              @relation("AuditActor")
   careerDocumentExports CareerDocumentExport[]  @relation("CareerDocumentExportUser")
@@ -1647,4 +1648,30 @@ model AuditLog {
   @@index([actorId, id(sort: Desc)])
   @@index([result, id(sort: Desc)])
   @@map("audit_logs")
+}
+
+/// Badge professionnel (carte horizontale, recto et verso) créé par l'utilisateur pour lui-même.
+/// Les images sont en stockage privé ; la page de vérification (code QR) passe par un jeton aléatoire.
+model ProfessionalBadge {
+  id                      String    @id @default(uuid(7)) @db.Uuid
+  userId                  String    @map("user_id") @db.Uuid
+  title                   String    @db.VarChar(120)
+  language                Locale
+  templateKey             String    @map("template_key") @db.VarChar(40)
+  content                 Json
+  photoStorageKey         String?   @map("photo_storage_key") @db.VarChar(300)
+  logoStorageKey          String?   @map("logo_storage_key") @db.VarChar(300)
+  secondaryLogoStorageKey String?   @map("secondary_logo_storage_key") @db.VarChar(300)
+  /// Jeton de la page de vérification, imprimé dans le code QR : impossible à deviner.
+  verificationToken       String    @unique @map("verification_token") @db.VarChar(64)
+  /// Version optimiste : une modification concurrente est refusée.
+  version                 Int       @default(1)
+  createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt               DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  user User @relation("ProfessionalBadgeOwner", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, deletedAt, updatedAt(sort: Desc)])
+  @@map("professional_badges")
 }

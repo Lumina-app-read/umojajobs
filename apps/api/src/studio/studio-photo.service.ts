@@ -6,21 +6,14 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { ERROR_CODES, PHOTO_LIMITS } from '@opportinities/shared';
 import { uuidv7 } from '../common/uuid-v7';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
-import { readImageHeader } from '../storage/image-header';
+import { InvalidImageError, processImage, type UploadedImage } from '../storage/image-processing';
 import { photoVersion } from './studio.service';
 
-/** Au-delà, l'image est refusée avant tout décodage (protection mémoire). */
-const MAX_SIDE = 8_000;
-
-export interface UploadedImage {
-  buffer: Buffer;
-  size: number;
-}
+export type { UploadedImage };
 
 /**
  * Photo du CV : facultative, stockée en privé, jamais envoyée à l'IA. L'image reçue est
@@ -42,41 +35,21 @@ export class StudioPhotoService {
     file: UploadedImage | undefined,
   ): Promise<{ version: string }> {
     const document = await this.findCv(userId, documentId);
-    if (!file || file.size === 0 || file.size > PHOTO_LIMITS.maxBytes) {
-      throw new BadRequestException({ code: ERROR_CODES.CAREER_PHOTO_INVALID });
-    }
-    const header = readImageHeader(file.buffer);
-    if (
-      !header ||
-      header.width < 1 ||
-      header.height < 1 ||
-      header.width > MAX_SIDE ||
-      header.height > MAX_SIDE
-    ) {
-      throw new BadRequestException({ code: ERROR_CODES.CAREER_PHOTO_INVALID });
-    }
-
     let jpeg: Buffer;
     try {
-      const image = await loadImage(file.buffer);
-      const side = Math.min(image.width, image.height);
-      const canvas = createCanvas(PHOTO_LIMITS.size, PHOTO_LIMITS.size);
-      const context = canvas.getContext('2d');
-      // Recadrage centré (portrait ou paysage) puis réduction à la taille enregistrée.
-      context.drawImage(
-        image,
-        (image.width - side) / 2,
-        (image.height - side) / 2,
-        side,
-        side,
-        0,
-        0,
-        PHOTO_LIMITS.size,
-        PHOTO_LIMITS.size,
-      );
-      jpeg = await canvas.encode('jpeg', 85);
-    } catch {
-      throw new BadRequestException({ code: ERROR_CODES.CAREER_PHOTO_INVALID });
+      // Recadrage centré en carré, réduction et ré-encodage JPEG (sans métadonnées).
+      jpeg = (
+        await processImage(file, PHOTO_LIMITS.maxBytes, {
+          mode: 'cover',
+          width: PHOTO_LIMITS.size,
+          height: PHOTO_LIMITS.size,
+        })
+      ).data;
+    } catch (error) {
+      if (error instanceof InvalidImageError) {
+        throw new BadRequestException({ code: ERROR_CODES.CAREER_PHOTO_INVALID });
+      }
+      throw error;
     }
 
     const key = `career-photos/${userId}/${uuidv7()}.jpg`;
