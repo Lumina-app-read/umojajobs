@@ -13,6 +13,14 @@ import { create as createQr } from 'qrcode';
 import { type CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
 import { type BadgeLabels } from './card-labels';
+import { charactersFor, fitText } from './fit-text';
+
+/**
+ * Largeur de la colonne des valeurs de chaque modèle, en % de la largeur de la carte : elle
+ * fixe le nombre de caractères d'une ligne (les textes plus longs sont abrégés, jamais coupés
+ * sur deux lignes).
+ */
+const VALUE_WIDTH: Record<BadgeTemplate, number> = { corporate: 26.9, modern: 21.5, minimal: 52 };
 
 export interface BadgeCardProps {
   template: BadgeTemplate;
@@ -138,13 +146,19 @@ export function BadgeCard(props: BadgeCardProps) {
  * conduite, puis l'information du titulaire. Les lignes vides n'apparaissent pas ; le nom
  * reste toujours affiché (ou son exemple grisé tant qu'il n'est pas saisi).
  */
-function Identity({ content, labels, language }: BadgeCardProps) {
+function Identity({ content, labels, language, template }: BadgeCardProps) {
   const { holder } = content;
+  const max = charactersFor(VALUE_WIDTH[template]);
   const rows = [
     { key: 'name', label: labels.fullName, value: holder.fullName, strong: true },
-    { key: 'job', label: labels.jobTitle, value: holder.jobTitle, strong: false, wrap: true },
+    { key: 'job', label: labels.jobTitle, value: fitText(holder.jobTitle, max), strong: false },
     { key: 'id', label: labels.employeeId, value: holder.employeeId, strong: false },
-    { key: 'department', label: labels.department, value: holder.department, strong: false },
+    {
+      key: 'department',
+      label: labels.department,
+      value: fitText(holder.department, max),
+      strong: false,
+    },
     {
       key: 'valid',
       label: labels.validUntil,
@@ -169,7 +183,7 @@ function Identity({ content, labels, language }: BadgeCardProps) {
               row.strong
                 ? 'line-clamp-2 text-[2.9cqw] font-bold uppercase'
                 : 'text-[2.6cqw] font-semibold',
-              !row.strong && ('wrap' in row && row.wrap ? 'line-clamp-2' : 'truncate'),
+              !row.strong && 'truncate',
             )}
           >
             {row.value || <span className="text-[#94a3b8]">{labels.namePlaceholder}</span>}
@@ -254,22 +268,26 @@ function Front(props: BadgeCardProps) {
   if (template === 'minimal') {
     return (
       <div className="flex h-full flex-col">
-        <div className="flex min-h-0 flex-1 flex-col gap-[2.6cqw] px-[4.5cqw] pt-[3.6cqw]">
-          <div className="flex items-center gap-[2.5cqw] border-b-[0.35cqw] border-(--accent) pb-[2cqw]">
-            <Logo src={images.logo} className="h-[7.5cqw] max-w-[22cqw]" />
+        <div className="flex min-h-0 flex-1 flex-col gap-[2.4cqw] px-[4.5cqw] pt-[3.4cqw]">
+          <div className="flex items-center gap-[2.5cqw] border-b-[0.35cqw] border-(--accent) pb-[1.8cqw]">
+            <Logo src={images.logo} className="h-[7cqw] max-w-[22cqw]" />
             <CompanyName {...props} className="flex-1" />
-            <Logo src={images.secondaryLogo} className="h-[6cqw] max-w-[15cqw]" />
+            <Logo src={images.secondaryLogo} className="h-[5.5cqw] max-w-[15cqw]" />
           </div>
-          <div className="flex min-h-0 items-start gap-[3.5cqw]">
-            <div className="min-w-0 flex-1">
+          <div className="flex min-h-0 flex-1 items-start gap-[3.5cqw]">
+            <div className="min-w-0 flex-1 pt-[0.4cqw]">
               <Identity {...props} />
             </div>
-            <VerificationQr {...props} />
-            <Photo
-              src={images.photo}
-              label={labels.photoMissing}
-              className="aspect-[3/4] w-[20cqw] shrink-0 rounded-[1.5cqw] ring-[0.35cqw] ring-[#e2e8f0]"
-            />
+            <div className="flex w-[14cqw] shrink-0 flex-col items-center gap-[1.2cqw]">
+              <Photo
+                src={images.photo}
+                label={labels.photoMissing}
+                className="aspect-[3/4] w-[11.5cqw] rounded-[1.2cqw] ring-[0.3cqw] ring-[#e2e8f0]"
+              />
+              <div className="rounded-[0.9cqw] bg-white p-[0.5cqw] ring-[0.3cqw] ring-[#e2e8f0]">
+                <QrCode value={props.verificationUrl} className="block size-[11.5cqw]" />
+              </div>
+            </div>
           </div>
         </div>
         <CategoryBand {...props} />
