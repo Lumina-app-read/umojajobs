@@ -2,6 +2,7 @@ import {
   type BadgeContent,
   type BadgeImageSlot,
   type BadgeTemplate,
+  BADGE_CATEGORY_COLORS,
   BADGE_PATTERNS,
   DEFAULT_BADGE_COLOR,
   type Locale,
@@ -91,17 +92,6 @@ function Logo({ src, className }: { src?: string; className?: string }) {
   return <img src={src} alt="" className={cn('object-contain', className)} />;
 }
 
-/** Ligne libellé / valeur (matricule, service). */
-function Detail({ label, value }: { label: string; value: string }) {
-  if (!value) return null;
-  return (
-    <p className="truncate leading-tight">
-      <span className="text-[2.3cqw] tracking-wide text-[#64748b] uppercase">{label}</span>{' '}
-      <span className="text-[3cqw] font-semibold text-[#0b1220]">{value}</span>
-    </p>
-  );
-}
-
 /**
  * Badge professionnel au format carte (85,6 × 54 mm), recto ou verso. Toutes les mesures sont
  * relatives à la largeur de la carte (unités cqw) : le même composant sert l'aperçu, à toutes
@@ -129,24 +119,61 @@ export function BadgeCard(props: BadgeCardProps) {
   );
 }
 
+/**
+ * Fiche d'identité du recto, en deux colonnes : libellé en capitales suivi de points de
+ * conduite, puis l'information du titulaire. Les lignes vides n'apparaissent pas ; le nom
+ * reste toujours affiché (ou son exemple grisé tant qu'il n'est pas saisi).
+ */
 function Identity({ content, labels, language }: BadgeCardProps) {
   const { holder } = content;
-  const validity = formatValidity(content.validUntil, language);
+  const rows = [
+    { key: 'name', label: labels.fullName, value: holder.fullName, strong: true },
+    { key: 'job', label: labels.jobTitle, value: holder.jobTitle, strong: false, wrap: true },
+    { key: 'id', label: labels.employeeId, value: holder.employeeId, strong: false },
+    { key: 'department', label: labels.department, value: holder.department, strong: false },
+    {
+      key: 'valid',
+      label: labels.validUntil,
+      value: formatValidity(content.validUntil, language),
+      strong: false,
+    },
+  ].filter((row) => row.key === 'name' || row.value);
   return (
-    <div className="flex min-w-0 flex-col">
-      <p className="line-clamp-2 text-[5cqw] leading-[1.08] font-bold tracking-[-0.01em]">
-        {holder.fullName || <span className="text-[#94a3b8]">{labels.namePlaceholder}</span>}
-      </p>
-      {holder.jobTitle && (
-        <p className="mt-[1cqw] line-clamp-2 text-[3.2cqw] leading-tight font-semibold text-(--accent)">
-          {holder.jobTitle}
-        </p>
-      )}
-      <div className="mt-[2cqw] grid gap-[0.8cqw]">
-        <Detail label={labels.department} value={holder.department} />
-        <Detail label={labels.employeeId} value={holder.employeeId} />
-        <Detail label={labels.validUntil} value={validity} />
-      </div>
+    <dl className="grid grid-cols-[22cqw_minmax(0,1fr)] content-start gap-x-[1.6cqw] gap-y-[1.5cqw]">
+      {rows.map((row) => (
+        <div key={row.key} className="contents">
+          <dt className="flex min-w-0 items-end gap-[0.6cqw] self-start pt-[0.6cqw] text-[1.95cqw] leading-[1.2] font-semibold tracking-[0.04em] text-[#475569] uppercase">
+            <span className="shrink-0">{row.label}</span>
+            <span
+              aria-hidden="true"
+              className="mb-[0.45cqw] min-w-[1.5cqw] flex-1 border-b-[0.32cqw] border-dotted border-[#94a3b8]"
+            />
+          </dt>
+          <dd
+            className={cn(
+              'min-w-0 leading-[1.2] text-[#0b1220]',
+              row.strong
+                ? 'line-clamp-2 text-[2.9cqw] font-bold uppercase'
+                : 'text-[2.6cqw] font-semibold',
+              !row.strong && ('wrap' in row && row.wrap ? 'line-clamp-2' : 'truncate'),
+            )}
+          >
+            {row.value || <span className="text-[#94a3b8]">{labels.namePlaceholder}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Bande de catégorie en bas du recto : vert (personnel), orange (contractant), rouge (visiteur). */
+function CategoryBand({ content, labels }: BadgeCardProps) {
+  return (
+    <div
+      className="flex h-[9cqw] shrink-0 items-center justify-center text-[3.6cqw] font-extrabold tracking-[0.32em] text-white uppercase"
+      style={{ backgroundColor: BADGE_CATEGORY_COLORS[content.category] }}
+    >
+      {labels.category[content.category]}
     </div>
   );
 }
@@ -169,79 +196,80 @@ function Front(props: BadgeCardProps) {
 
   if (template === 'modern') {
     return (
-      <div className="flex h-full">
-        <div className="flex w-[36%] flex-col items-center justify-center gap-[2.5cqw] bg-(--accent) px-[3cqw]">
-          <Photo
-            src={images.photo}
-            label={labels.photoMissing}
-            className="aspect-[3/4] w-[24cqw] rounded-[2cqw] ring-[0.8cqw] ring-white/90"
-          />
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col justify-between p-[4.5cqw]">
-          <div className="flex items-start justify-between gap-[2cqw]">
-            <CompanyName {...props} />
-            <Logo src={images.logo} className="h-[8cqw] max-w-[22cqw] shrink-0" />
+      <div className="flex h-full flex-col">
+        <div className="flex min-h-0 flex-1">
+          <div className="flex w-[33%] items-center justify-center bg-(--accent) px-[3cqw]">
+            <Photo
+              src={images.photo}
+              label={labels.photoMissing}
+              className="aspect-[3/4] w-[22cqw] rounded-[1.8cqw] ring-[0.7cqw] ring-white/90"
+            />
           </div>
-          <Identity {...props} />
-          <div className="flex items-end justify-between gap-[2cqw]">
-            <span className="h-[0.9cqw] w-[14cqw] rounded-full bg-(--accent)" />
-            <Logo src={images.secondaryLogo} className="h-[6cqw] max-w-[18cqw]" />
+          <div className="flex min-w-0 flex-1 flex-col gap-[2.6cqw] px-[4cqw] pt-[3.6cqw]">
+            <div className="flex items-start justify-between gap-[2cqw]">
+              <CompanyName {...props} />
+              <Logo src={images.logo} className="h-[7.5cqw] max-w-[20cqw] shrink-0" />
+            </div>
+            <Identity {...props} />
           </div>
         </div>
+        <CategoryBand {...props} />
       </div>
     );
   }
 
   if (template === 'minimal') {
     return (
-      <div className="flex h-full flex-col p-[4.5cqw] pb-0">
-        <div className="flex items-center gap-[2.5cqw]">
-          <Logo src={images.logo} className="h-[8cqw] max-w-[24cqw]" />
-          <CompanyName {...props} className="flex-1" />
-          <Logo src={images.secondaryLogo} className="h-[6cqw] max-w-[16cqw]" />
-        </div>
-        <div className="mt-[3cqw] flex min-h-0 flex-1 items-start gap-[4cqw]">
-          <div className="min-w-0 flex-1">
-            <Identity {...props} />
+      <div className="flex h-full flex-col">
+        <div className="flex min-h-0 flex-1 flex-col gap-[2.6cqw] px-[4.5cqw] pt-[3.6cqw]">
+          <div className="flex items-center gap-[2.5cqw] border-b-[0.35cqw] border-(--accent) pb-[2cqw]">
+            <Logo src={images.logo} className="h-[7.5cqw] max-w-[22cqw]" />
+            <CompanyName {...props} className="flex-1" />
+            <Logo src={images.secondaryLogo} className="h-[6cqw] max-w-[15cqw]" />
           </div>
-          <Photo
-            src={images.photo}
-            label={labels.photoMissing}
-            className="aspect-[3/4] w-[23cqw] shrink-0 rounded-[1.6cqw]"
-          />
+          <div className="flex min-h-0 items-start gap-[3.5cqw]">
+            <div className="min-w-0 flex-1">
+              <Identity {...props} />
+            </div>
+            <Photo
+              src={images.photo}
+              label={labels.photoMissing}
+              className="aspect-[3/4] w-[20cqw] shrink-0 rounded-[1.5cqw] ring-[0.35cqw] ring-[#e2e8f0]"
+            />
+          </div>
         </div>
-        <div className="-mx-[4.5cqw] mt-auto h-[2.2cqw] bg-(--accent)" />
+        <CategoryBand {...props} />
       </div>
     );
   }
 
-  // Entreprise (par défaut) : bandeau de couleur, photo à gauche, identité à droite.
+  // Entreprise (par défaut) : bandeau de couleur, photo à gauche, fiche à droite.
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-[17cqw] shrink-0 items-center gap-[2.5cqw] bg-(--accent) px-[4.5cqw] text-(--on-accent)">
+      <div className="flex h-[14cqw] shrink-0 items-center gap-[2.5cqw] bg-(--accent) px-[4.5cqw] text-(--on-accent)">
         {images.logo && (
-          <span className="grid h-[11cqw] max-w-[24cqw] place-items-center rounded-[1.4cqw] bg-white px-[1.5cqw]">
-            <Logo src={images.logo} className="h-[8cqw] max-w-[21cqw]" />
+          <span className="grid h-[10cqw] max-w-[24cqw] place-items-center rounded-[1.4cqw] bg-white px-[1.5cqw]">
+            <Logo src={images.logo} className="h-[7.5cqw] max-w-[21cqw]" />
           </span>
         )}
         <CompanyName {...props} className="flex-1" />
         {images.secondaryLogo && (
-          <span className="grid h-[9cqw] max-w-[18cqw] place-items-center rounded-[1.2cqw] bg-white px-[1.2cqw]">
-            <Logo src={images.secondaryLogo} className="h-[6.5cqw] max-w-[15.5cqw]" />
+          <span className="grid h-[8.5cqw] max-w-[18cqw] place-items-center rounded-[1.2cqw] bg-white px-[1.2cqw]">
+            <Logo src={images.secondaryLogo} className="h-[6cqw] max-w-[15.5cqw]" />
           </span>
         )}
       </div>
-      <div className="flex min-h-0 flex-1 gap-[4.5cqw] px-[4.5cqw] pt-[4cqw]">
+      <div className="flex min-h-0 flex-1 items-start gap-[4cqw] px-[4.5cqw] pt-[3.4cqw]">
         <Photo
           src={images.photo}
           label={labels.photoMissing}
-          className="aspect-[3/4] w-[25cqw] shrink-0 self-start rounded-[1.6cqw] ring-[0.35cqw] ring-[#e2e8f0]"
+          className="aspect-[3/4] w-[21cqw] shrink-0 rounded-[1.5cqw] ring-[0.35cqw] ring-[#e2e8f0]"
         />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 pt-[0.6cqw]">
           <Identity {...props} />
         </div>
       </div>
-      <div className="h-[1.6cqw] shrink-0 bg-(--accent)" />
+      <CategoryBand {...props} />
     </div>
   );
 }

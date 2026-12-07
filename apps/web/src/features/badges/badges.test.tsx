@@ -7,6 +7,9 @@ import { type BadgeLabels } from './card-labels';
 import { cropRect, normalizeCrop, panCrop } from './crop';
 
 const LABELS: BadgeLabels = {
+  fullName: 'Nom et post-nom',
+  jobTitle: 'Fonction',
+  category: { staff: 'STAFF', contractor: 'CONTRACTOR', visitor: 'VISITOR' },
   employeeId: 'Matricule',
   department: 'Service',
   validUntil: 'Valide jusqu’au',
@@ -56,6 +59,28 @@ describe('badge : rendu recto et verso', () => {
       expect(screen.getByLabelText('Photo')).toBeInTheDocument();
     },
   );
+
+  it('recto en deux colonnes : libellé puis information, dans l’ordre officiel', () => {
+    const { container } = render(<BadgeCard {...props()} />);
+    const labels = [...container.querySelectorAll('dt')].map((cell) => cell.textContent);
+    const values = [...container.querySelectorAll('dd')].map((cell) => cell.textContent);
+    expect(labels).toEqual(['Nom et post-nom', 'Fonction', 'Matricule', 'Valide jusqu’au']);
+    expect(values).toEqual(['Awa Diallo', 'Responsable des opérations', 'LO-2041', '31 déc. 2027']);
+    // Libellés en capitales et suivis de points de conduite.
+    expect(container.querySelector('dt')?.className).toContain('uppercase');
+    expect(container.querySelector('dt .border-dotted')).not.toBeNull();
+  });
+
+  it.each([
+    ['staff', 'STAFF', 'rgb(21, 128, 61)'],
+    ['contractor', 'CONTRACTOR', 'rgb(234, 88, 12)'],
+    ['visitor', 'VISITOR', 'rgb(220, 38, 38)'],
+  ] as const)('bande %s : texte %s sur fond de sa couleur', (category, text, color) => {
+    const base = props();
+    render(<BadgeCard {...base} content={{ ...base.content, category }} />);
+    const band = screen.getByText(text);
+    expect(band).toHaveStyle({ backgroundColor: color });
+  });
 
   it('verso : code QR, contacts, message par défaut et mention de la plateforme', () => {
     const { container } = render(<BadgeCard {...props({ side: 'back' })} />);

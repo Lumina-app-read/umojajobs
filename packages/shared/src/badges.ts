@@ -10,6 +10,20 @@ export const BADGE_TEMPLATES = ['corporate', 'modern', 'minimal'] as const;
 export type BadgeTemplate = (typeof BADGE_TEMPLATES)[number];
 export const DEFAULT_BADGE_TEMPLATE: BadgeTemplate = 'corporate';
 
+/**
+ * Catégorie du titulaire, imprimée en bande de couleur en bas du recto : personnel de la
+ * société (vert), contractant ou prestataire (orange), visiteur (rouge).
+ */
+export const BADGE_CATEGORIES = ['staff', 'contractor', 'visitor'] as const;
+export type BadgeCategory = (typeof BADGE_CATEGORIES)[number];
+export const DEFAULT_BADGE_CATEGORY: BadgeCategory = 'staff';
+/** Couleur fixe de chaque bande (texte blanc, gras, en capitales). */
+export const BADGE_CATEGORY_COLORS: Record<BadgeCategory, string> = {
+  staff: '#15803d',
+  contractor: '#ea580c',
+  visitor: '#dc2626',
+};
+
 /** Images d'un badge : photo du titulaire, logo principal et logo secondaire (partenaire, label). */
 export const BADGE_IMAGE_SLOTS = ['photo', 'logo', 'secondaryLogo'] as const;
 export type BadgeImageSlot = (typeof BADGE_IMAGE_SLOTS)[number];
@@ -66,6 +80,8 @@ export interface BadgeContent {
     phone: string;
     email: string;
   };
+  /** Personnel, contractant ou visiteur : couleur et texte de la bande du recto. */
+  category: BadgeCategory;
   /** Fin de validité « AAAA-MM-JJ », ou chaîne vide. */
   validUntil: string;
   accentColor: string;
@@ -79,6 +95,7 @@ export function emptyBadgeContent(): BadgeContent {
   return {
     company: { name: '', tagline: '', phone: '', email: '', website: '', address: '' },
     holder: { fullName: '', jobTitle: '', department: '', employeeId: '', phone: '', email: '' },
+    category: DEFAULT_BADGE_CATEGORY,
     validUntil: '',
     accentColor: DEFAULT_BADGE_COLOR,
     returnNotice: '',

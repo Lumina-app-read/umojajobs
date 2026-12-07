@@ -12,10 +12,18 @@
   "open": "Open",
   "noHolder": "Holder not filled in",
   "fields": {
-    "title": { "label": "Badge name", "placeholder": "E.g. Logistique Ouest badge" },
-    "language": { "label": "Language of the badge wording" }
+    "title": {
+      "label": "Badge name",
+      "placeholder": "E.g. Logistique Ouest badge"
+    },
+    "language": {
+      "label": "Language of the badge wording"
+    }
   },
-  "languages": { "fr": "Français", "en": "English" },
+  "languages": {
+    "fr": "Français",
+    "en": "English"
+  },
   "editor": {
     "backToList": "My badges",
     "saved": "Saved",
@@ -44,22 +52,58 @@
       "appearance": "Appearance"
     },
     "fields": {
-      "companyName": { "label": "Company name", "placeholder": "E.g. Logistique Ouest SA" },
+      "companyName": {
+        "label": "Company name",
+        "placeholder": "E.g. Logistique Ouest SA"
+      },
       "companyTagline": {
         "label": "Business or tagline",
         "placeholder": "E.g. Transport and warehousing"
       },
-      "companyPhone": { "label": "Company phone", "placeholder": "E.g. +221 33 800 00 00" },
-      "companyEmail": { "label": "Company email", "placeholder": "E.g. contact@company.com" },
-      "companyWebsite": { "label": "Website", "placeholder": "E.g. https://www.company.com" },
-      "companyAddress": { "label": "Address", "placeholder": "E.g. Route de Rufisque, Dakar" },
-      "fullName": { "label": "Full name", "placeholder": "E.g. Awa Diallo" },
-      "jobTitle": { "label": "Job title", "placeholder": "E.g. Operations manager" },
-      "department": { "label": "Department", "placeholder": "E.g. Operations" },
-      "employeeId": { "label": "Employee ID", "placeholder": "E.g. LO-2041" },
-      "holderPhone": { "label": "Work phone", "placeholder": "E.g. +221 77 000 00 00" },
-      "holderEmail": { "label": "Work email", "placeholder": "E.g. awa.diallo@company.com" },
-      "validUntil": { "label": "Valid until", "placeholder": "Select the date" },
+      "companyPhone": {
+        "label": "Company phone",
+        "placeholder": "E.g. +221 33 800 00 00"
+      },
+      "companyEmail": {
+        "label": "Company email",
+        "placeholder": "E.g. contact@company.com"
+      },
+      "companyWebsite": {
+        "label": "Website",
+        "placeholder": "E.g. https://www.company.com"
+      },
+      "companyAddress": {
+        "label": "Address",
+        "placeholder": "E.g. Route de Rufisque, Dakar"
+      },
+      "fullName": {
+        "label": "Full name",
+        "placeholder": "E.g. MUKENDI KABONGO Jean"
+      },
+      "jobTitle": {
+        "label": "Position",
+        "placeholder": "E.g. Operations manager"
+      },
+      "department": {
+        "label": "Department",
+        "placeholder": "E.g. Operations"
+      },
+      "employeeId": {
+        "label": "Employee ID",
+        "placeholder": "E.g. LO-2041"
+      },
+      "holderPhone": {
+        "label": "Work phone",
+        "placeholder": "E.g. +221 77 000 00 00"
+      },
+      "holderEmail": {
+        "label": "Work email",
+        "placeholder": "E.g. awa.diallo@company.com"
+      },
+      "validUntil": {
+        "label": "Valid until",
+        "placeholder": "Select the date"
+      },
       "returnNotice": {
         "label": "Message on the back",
         "placeholder": "E.g. Please return this badge to the company reception."
@@ -70,13 +114,27 @@
       "showPhotoOnVerification": "Show my photo on the verification page",
       "showPhotoOnVerificationHint": "The QR code on the back leads to a page that confirms the badge. You choose whether your photo appears there."
     },
-    "templates": { "corporate": "Corporate", "modern": "Modern", "minimal": "Minimal" },
+    "templates": {
+      "corporate": "Corporate",
+      "modern": "Modern",
+      "minimal": "Minimal"
+    },
     "errors": {
       "email": "Invalid email address.",
       "phone": "Invalid phone number.",
       "website": "The link must start with https://",
       "date": "Pick the date in the calendar.",
       "maxLength": "Text too long."
+    },
+    "category": {
+      "label": "Badge category",
+      "hint": "It sets the colour and text of the band at the bottom of the front.",
+      "staff": "Company staff",
+      "staffHint": "Permanent employees: green “STAFF” band.",
+      "contractor": "Contractor",
+      "contractorHint": "Contractors and subcontractors: orange “CONTRACTOR” band.",
+      "visitor": "Visitor",
+      "visitorHint": "One-off visits: red “VISITOR” band."
     }
   },
   "images": {
@@ -113,6 +171,13 @@
     "photoMissing": "Photo",
     "logoMissing": "Logo",
     "namePlaceholder": "Holder name",
-    "companyPlaceholder": "Company name"
+    "companyPlaceholder": "Company name",
+    "fullName": "Full name",
+    "jobTitle": "Position",
+    "category": {
+      "staff": "STAFF",
+      "contractor": "CONTRACTOR",
+      "visitor": "VISITOR"
+    }
   }
 }

@@ -1,6 +1,8 @@
 'use client';
 
 import {
+  BADGE_CATEGORIES,
+  BADGE_CATEGORY_COLORS,
   BADGE_COLORS,
   BADGE_LIMITS,
   BADGE_TEMPLATES,
@@ -438,6 +440,57 @@ export function BadgeEditor({
           </Section>
 
           <Section icon={IdCard} title={t('sections.card')}>
+            <fieldset className="grid gap-2">
+              <legend className="mb-1 text-sm font-semibold text-fg sm:text-[13px]">
+                {t('category.label')}
+              </legend>
+              <p className="-mt-1 mb-1 text-[13px] text-fg-subtle sm:text-xs">
+                {t('category.hint')}
+              </p>
+              <div
+                role="radiogroup"
+                aria-label={t('category.label')}
+                className="grid gap-2 sm:grid-cols-3"
+              >
+                {BADGE_CATEGORIES.map((category) => {
+                  const active = draft.content.category === category;
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setContent({ category })}
+                      className={cn(
+                        'flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors',
+                        active
+                          ? 'border-primary bg-primary-soft ring-1 ring-primary'
+                          : 'border-line hover:border-line-strong',
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 h-4 w-6 shrink-0 rounded-sm"
+                        style={{ backgroundColor: BADGE_CATEGORY_COLORS[category] }}
+                      />
+                      <span className="min-w-0">
+                        <span
+                          className={cn(
+                            'block text-sm font-semibold sm:text-[13px]',
+                            active ? 'text-brand' : 'text-fg',
+                          )}
+                        >
+                          {t(`category.${category}`)}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-fg-muted">
+                          {t(`category.${category}Hint`)}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
                 label={tBadges('fields.title.label')}

@@ -43,6 +43,7 @@ function filled(): BadgeContent {
     phone: '+221 77 000 00 00',
     email: 'awa.diallo@logistique-ouest.example',
   };
+  content.category = 'contractor';
   content.validUntil = '2027-12-31';
   content.accentColor = '#047857';
   content.returnNotice = 'Merci de rapporter ce badge à l’accueil.';
@@ -138,6 +139,7 @@ describe('Badges professionnels (intégration)', () => {
         ...content,
         validUntil: '2027-02-30',
         accentColor: 'red',
+        category: 'directeur',
         holder: { ...content.holder, email: 'pas-un-email', fullName: 'x'.repeat(81) },
         company: { ...content.company, website: 'javascript:alert(1)' },
       },
@@ -147,6 +149,7 @@ describe('Badges professionnels (intégration)', () => {
     expect(fields.sort()).toEqual(
       [
         'content.accentColor',
+        'content.category',
         'content.company.website',
         'content.holder.email',
         'content.holder.fullName',

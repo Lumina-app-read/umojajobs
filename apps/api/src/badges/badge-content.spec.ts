@@ -23,6 +23,9 @@ describe('contenu des badges', () => {
     expect(fields({ accentColor: 'rgb(0,0,0)' })).toEqual(['accentColor']);
     expect(fields({ company: { website: 'javascript:alert(1)' } })).toEqual(['company.website']);
     expect(fields({ showPhotoOnVerification: 'oui' })).toEqual(['showPhotoOnVerification']);
+    expect(fields({ category: 'directeur' })).toEqual(['category']);
+    expect(normalizeBadge({ category: 'visitor' }).content.category).toBe('visitor');
+    expect(normalizeBadge({}).content.category).toBe('staff');
   });
 
   it('complète un contenu enregistré incomplet', () => {

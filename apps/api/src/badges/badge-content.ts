@@ -1,7 +1,10 @@
 import {
+  BADGE_CATEGORIES,
+  type BadgeCategory,
   BADGE_LIMITS,
   BADGE_PATTERNS,
   type BadgeContent,
+  DEFAULT_BADGE_CATEGORY,
   DEFAULT_BADGE_COLOR,
   emptyBadgeContent,
 } from '@opportinities/shared';
@@ -46,6 +49,11 @@ export function normalizeBadge(input: unknown): { content: BadgeContent; issues:
     issues.push({ field: 'showPhotoOnVerification', rule: 'isBoolean' });
   }
 
+  const category = raw.category ?? DEFAULT_BADGE_CATEGORY;
+  if (!(BADGE_CATEGORIES as readonly unknown[]).includes(category)) {
+    issues.push({ field: 'category', rule: 'isIn' });
+  }
+
   const content: BadgeContent = {
     company: {
       name: text(company.name, 'company.name', S),
@@ -63,6 +71,9 @@ export function normalizeBadge(input: unknown): { content: BadgeContent; issues:
       phone: pattern(holder.phone, 'holder.phone', BADGE_PATTERNS.phone, 25),
       email: pattern(holder.email, 'holder.email', BADGE_PATTERNS.email, S),
     },
+    category: (BADGE_CATEGORIES as readonly unknown[]).includes(category)
+      ? (category as BadgeCategory)
+      : DEFAULT_BADGE_CATEGORY,
     validUntil,
     accentColor: accentColor.toLowerCase(),
     returnNotice: text(raw.returnNotice, 'returnNotice', BADGE_LIMITS.noticeMax),
