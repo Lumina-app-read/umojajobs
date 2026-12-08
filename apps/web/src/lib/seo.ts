@@ -23,6 +23,30 @@ export function localizedAlternates(locale: string, path: string) {
   };
 }
 
+/**
+ * Graphies du nom que les gens tapent dans un moteur ou demandent à un assistant IA : déclarées
+ * dans les données structurées (alternateName) pour que toutes mènent au site.
+ */
+export const BRAND_ALTERNATE_NAMES = ['CM Services', 'CMServices', 'CM-Service', 'CM Service'];
+
+/** Logo carré utilisé par les moteurs (fiche de l'organisation). */
+export const BRAND_LOGO_PATH = '/icon.png';
+
+/** Fiche de l'organisation (schema.org), commune aux pages qui la citent. */
+export function organizationJsonLd(description: string) {
+  return {
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
+    name: APP_NAME,
+    alternateName: BRAND_ALTERNATE_NAMES,
+    url: SITE_URL,
+    logo: { '@type': 'ImageObject', url: `${SITE_URL}${BRAND_LOGO_PATH}`, width: 512, height: 512 },
+    description,
+    areaServed: { '@type': 'Place', name: 'Africa' },
+    knowsLanguage: ['fr', 'en'],
+  };
+}
+
 /** JSON sûr dans une balise script : « < » échappé, la balise ne peut pas être refermée. */
 export const jsonLd = (data: unknown): string => JSON.stringify(data).replace(/</g, '\\u003c');
 

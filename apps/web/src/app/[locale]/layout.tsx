@@ -38,6 +38,26 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_URL),
     title: { default: title, template: `%s · ${APP_NAME}` },
     description: t('description'),
+    applicationName: APP_NAME,
+    keywords: t('keywords')
+      .split(',')
+      .map((word) => word.trim()),
+    creator: APP_NAME,
+    publisher: APP_NAME,
+    category: 'jobs',
+    // Extraits complets et grandes images autorisés dans les résultats (moteurs et assistants).
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' },
+    },
+    // Codes fournis par Google Search Console et Bing Webmaster Tools (aucun par défaut).
+    verification: {
+      google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+      other: process.env.BING_SITE_VERIFICATION
+        ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION }
+        : undefined,
+    },
     // Aperçu de partage par défaut ; chaque page publique précise le sien et son adresse canonique.
     openGraph: publicPageMetadata({ locale, path: '/', title, description: t('description') })
       .openGraph,

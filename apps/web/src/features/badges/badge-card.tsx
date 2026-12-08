@@ -13,12 +13,11 @@ import { create as createQr } from 'qrcode';
 import { type CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
 import { type BadgeLabels } from './card-labels';
-import { charactersFor, fitText } from './fit-text';
+import { fitText } from './fit-text';
 
 /**
  * Largeur de la colonne des valeurs de chaque modèle, en % de la largeur de la carte : elle
- * fixe le nombre de caractères d'une ligne (les textes plus longs sont abrégés, jamais coupés
- * sur deux lignes).
+ * fixe la place d'une ligne (texte légèrement réduit, puis abrégé, jamais coupé sur deux lignes).
  */
 const VALUE_WIDTH: Record<BadgeTemplate, number> = { corporate: 26.9, modern: 21.5, minimal: 48 };
 
@@ -157,16 +156,19 @@ export function BadgeCard(props: BadgeCardProps) {
  */
 function Identity({ content, labels, language, template }: BadgeCardProps) {
   const { holder } = content;
-  const max = charactersFor(VALUE_WIDTH[template]);
-  const rows = [
+  const width = VALUE_WIDTH[template];
+  const job = fitText(holder.jobTitle, width);
+  const department = fitText(holder.department, width);
+  const rows: { key: string; label: string; value: string; strong: boolean; size?: number }[] = [
     { key: 'name', label: labels.fullName, value: holder.fullName, strong: true },
-    { key: 'job', label: labels.jobTitle, value: fitText(holder.jobTitle, max), strong: false },
+    { key: 'job', label: labels.jobTitle, value: job.text, strong: false, size: job.fontCqw },
     { key: 'id', label: labels.employeeId, value: holder.employeeId, strong: false },
     {
       key: 'department',
       label: labels.department,
-      value: fitText(holder.department, max),
+      value: department.text,
       strong: false,
+      size: department.fontCqw,
     },
     {
       key: 'valid',
@@ -187,6 +189,7 @@ function Identity({ content, labels, language, template }: BadgeCardProps) {
             />
           </dt>
           <dd
+            style={row.size ? { fontSize: `${row.size}cqw` } : undefined}
             className={cn(
               'min-w-0 leading-[1.2] text-[#0b1220]',
               row.strong

@@ -2,14 +2,13 @@
 
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { type Locale, PERMISSIONS, type ThemePreference } from '@opportinities/shared';
-import { ArrowLeft, Globe, Menu, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, Menu, ShieldCheck, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState } from 'react';
 import { LanguageMenu } from '@/components/layout/language-menu';
 import { Logo } from '@/components/layout/logo';
 import { ThemeMenu } from '@/components/theme/theme-menu';
 import { buttonClasses } from '@/components/ui/button';
-import { ButtonLink } from '@/components/ui/button-link';
 import { Avatar } from '@/components/ui/feedback';
 import { LogoutButton } from '@/features/auth/logout-button';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -246,9 +245,6 @@ export function AppShell({
               {current?.label ?? null}
             </p>
             <div className="ml-auto flex items-center gap-1">
-              <ButtonLink href="/" variant="ghost" icon={Globe} className="max-md:hidden">
-                {t('app.publicSite')}
-              </ButtonLink>
               <LanguageMenu className="max-sm:hidden" />
               <ThemeMenu />
               <NotificationBell className={iconButton} />

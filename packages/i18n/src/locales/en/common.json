@@ -1,7 +1,20 @@
 {
   "meta": {
     "tagline": "Discover Opportunities. Shape Your Future.",
-    "description": "Pan-African platform for verified job offers and professional application documents."
+    "description": "CM-Services: verified job offers across 54 African countries, AI-assisted CVs and letters, professional badges and print-ready business cards.",
+    "keywords": "CM-Services, CM Services, jobs in Africa, African job board, jobs DRC, jobs Kinshasa, jobs Senegal, jobs Ivory Coast, jobs Cameroon, recruitment Africa, online CV builder, cover letter, professional badge, business card, Career Studio",
+    "summary": "CM-Services is a bilingual (French and English) pan-African platform: verified, moderated job offers shared by the community, and a Career Studio to create CVs, letters, professional badges and business cards.",
+    "llms": {
+      "title": "Overview",
+      "alsoKnownAs": "Also written",
+      "pages": "Main pages",
+      "home": "Home",
+      "jobs": "Verified job offers",
+      "terms": "Terms of use",
+      "privacy": "Privacy policy",
+      "sitemap": "Sitemap (all active offers)",
+      "faq": "Frequently asked questions"
+    }
   },
   "nav": {
     "main": "Main navigation",
@@ -115,7 +128,6 @@
       "studio": "Studio",
       "account": "Account"
     },
-    "publicSite": "Back to the website",
     "soon": {
       "badge": "Soon",
       "title": "Coming soon",

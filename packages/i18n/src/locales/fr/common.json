@@ -1,7 +1,20 @@
 {
   "meta": {
     "tagline": "Découvrez des opportunités. Construisez votre avenir.",
-    "description": "Plateforme panafricaine d'offres d'emploi vérifiées et de création de documents de candidature."
+    "description": "CM-Services : offres d’emploi vérifiées dans les 54 pays d’Afrique, CV et lettres avec l’IA, badges professionnels et cartes de visite prêts à imprimer.",
+    "keywords": "CM-Services, CM Services, offres d’emploi Afrique, emploi RDC, emploi Kinshasa, emploi Sénégal, emploi Côte d’Ivoire, emploi Cameroun, recrutement Afrique, CV en ligne, créer un CV, lettre de motivation, badge professionnel, carte de visite, Career Studio",
+    "summary": "CM-Services est une plateforme panafricaine bilingue (français et anglais) : offres d’emploi vérifiées et modérées, partagées par la communauté, et Career Studio pour créer CV, lettres, badges professionnels et cartes de visite.",
+    "llms": {
+      "title": "Présentation",
+      "alsoKnownAs": "Aussi écrit",
+      "pages": "Pages principales",
+      "home": "Accueil",
+      "jobs": "Offres d’emploi vérifiées",
+      "terms": "Conditions d’utilisation",
+      "privacy": "Politique de confidentialité",
+      "sitemap": "Plan du site (toutes les offres actives)",
+      "faq": "Questions fréquentes"
+    }
   },
   "nav": {
     "main": "Navigation principale",
@@ -115,7 +128,6 @@
       "studio": "Studio",
       "account": "Compte"
     },
-    "publicSite": "Retour au site",
     "soon": {
       "badge": "Bientôt",
       "title": "Bientôt disponible",

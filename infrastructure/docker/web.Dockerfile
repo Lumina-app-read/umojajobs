@@ -18,9 +18,14 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
  && pnpm install --frozen-lockfile
 ARG SITE_URL
 ARG API_INTERNAL_URL=http://api:4000
+# Codes de vérification Google Search Console et Bing Webmaster Tools (facultatifs, publics).
+ARG GOOGLE_SITE_VERIFICATION=
+ARG BING_SITE_VERIFICATION=
 RUN test -n "$SITE_URL" || (echo "SITE_URL est obligatoire (--build-arg SITE_URL=https://...)" && exit 1)
 ENV SITE_URL=$SITE_URL \
     API_INTERNAL_URL=$API_INTERNAL_URL \
+    GOOGLE_SITE_VERIFICATION=$GOOGLE_SITE_VERIFICATION \
+    BING_SITE_VERIFICATION=$BING_SITE_VERIFICATION \
     NODE_ENV=production
 RUN pnpm turbo run build --filter=@opportinities/web...
 
