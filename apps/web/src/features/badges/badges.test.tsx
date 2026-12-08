@@ -58,18 +58,18 @@ describe('badge : rendu recto et verso', () => {
     const labels = [...container.querySelectorAll('dt')].map((cell) => cell.textContent);
     const values = [...container.querySelectorAll('dd')].map((cell) => cell.textContent);
     expect(labels).toEqual(['Nom et post-nom', 'Fonction', 'Matricule', 'Valide jusqu’au']);
-    expect(values).toEqual(['Awa Diallo', 'Resp. des opérations', 'LO-2041', '31 déc. 2027']);
+    expect(values).toEqual(['Awa Diallo', 'des opérations', 'LO-2041', '31 déc. 2027']);
     // Libellés en capitales et suivis de points de conduite.
     expect(container.querySelector('dt')?.className).toContain('uppercase');
     expect(container.querySelector('dt .border-dotted')).not.toBeNull();
   });
 
-  it('fonction trop longue : abrégée sur une ligne, selon la place du modèle', () => {
+  it('fonction trop longue : la fin reste lisible sur une ligne, selon la place du modèle', () => {
     const { unmount } = render(<BadgeCard {...props({ template: 'corporate' })} />);
-    expect(screen.getByText('Resp. des opérations')).toBeInTheDocument();
+    expect(screen.getByText('des opérations')).toBeInTheDocument();
     unmount();
     const modern = render(<BadgeCard {...props({ template: 'modern' })} />);
-    expect(screen.getByText('Resp. des opér.')).toBeInTheDocument();
+    expect(screen.getByText('des opérations')).toBeInTheDocument();
     modern.unmount();
     render(<BadgeCard {...props({ template: 'minimal' })} />);
     expect(screen.getByText('Responsable des opérations')).toBeInTheDocument();

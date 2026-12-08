@@ -20,7 +20,7 @@ import { charactersFor, fitText } from './fit-text';
  * fixe le nombre de caractères d'une ligne (les textes plus longs sont abrégés, jamais coupés
  * sur deux lignes).
  */
-const VALUE_WIDTH: Record<BadgeTemplate, number> = { corporate: 26.9, modern: 21.5, minimal: 52 };
+const VALUE_WIDTH: Record<BadgeTemplate, number> = { corporate: 26.9, modern: 21.5, minimal: 48 };
 
 export interface BadgeCardProps {
   template: BadgeTemplate;
@@ -287,14 +287,14 @@ function Front(props: BadgeCardProps) {
             <div className="min-w-0 flex-1 pt-[0.4cqw]">
               <Identity {...props} />
             </div>
-            <div className="flex w-[14cqw] shrink-0 flex-col items-center gap-[1.2cqw]">
+            <div className="flex w-[17cqw] shrink-0 flex-col items-center gap-[1.2cqw]">
               <Photo
                 src={images.photo}
                 label={labels.photoMissing}
-                className="aspect-[3/4] w-[11.5cqw] rounded-[1.2cqw] ring-[0.3cqw] ring-[#e2e8f0]"
+                className="aspect-[3/4] w-[14.5cqw] rounded-[1.2cqw] ring-[0.3cqw] ring-[#e2e8f0]"
               />
               <div className="rounded-[0.9cqw] bg-white p-[0.5cqw] ring-[0.3cqw] ring-[#e2e8f0]">
-                <QrCode value={props.verificationUrl} className="block size-[11.5cqw]" />
+                <QrCode value={props.verificationUrl} className="block size-[13.5cqw]" />
               </div>
             </div>
           </div>

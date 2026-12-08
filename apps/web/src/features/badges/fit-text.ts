@@ -1,7 +1,7 @@
 /**
  * Ajustement d'un texte à une ligne du badge : plutôt qu'un retour à la ligne, les mots sont
  * abrégés comme on le fait sur les cartes professionnelles (« Responsable des opérations »
- * devient « Resp. des opérations »). Le calcul repose sur un nombre de caractères : les tailles
+ * devient « Resp. des opérations », puis « des opérations »). Le calcul repose sur un nombre de caractères : les tailles
  * du badge sont relatives à sa largeur, donc la place disponible est la même à l'écran et à
  * l'impression.
  */
@@ -35,30 +35,16 @@ const COMMON: [RegExp, string][] = [
   [/\bsenior\b/giu, 'Sr'],
 ];
 
-/** Mots courts jamais abrégés (articles, prépositions). */
-const KEEP = new Set([
-  'de',
-  'des',
-  'du',
-  'la',
-  'le',
-  'les',
-  'et',
-  'en',
-  'au',
-  'aux',
-  'of',
-  'and',
-  'the',
-  'for',
-  'à',
-]);
-
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 /** Le texte tient-il en `max` caractères ? */
 const fits = (text: string, max: number) => [...text].length <= max;
 
+/**
+ * Le dernier mot porte le sens (« des opérations ») : il n'est jamais abrégé ni coupé, sauf par
+ * un sigle d'usage (« Ressources Humaines » devient « RH »). Ordre : abréviations d'usage des
+ * premiers mots, puis retrait des premiers mots jusqu'à ce que la fin du texte tienne.
+ */
 export function fitText(input: string, max: number): string {
   let text = tidy(input);
   if (fits(text, max)) return text;
@@ -66,44 +52,32 @@ export function fitText(input: string, max: number): string {
   // 1. Abréviations d'usage, une à une, dans l'ordre de la liste (les plus parlantes d'abord).
   for (const [pattern, short] of COMMON) {
     if (fits(text, max)) return text;
-    pattern.lastIndex = 0;
-    if (pattern.test(text)) {
-      pattern.lastIndex = 0;
-      // Casse conservée : « opérations » devient « opér. », « Opérations » devient « Opér. ».
-      text = tidy(
-        text.replace(pattern, (match) =>
-          match[0] === match[0]?.toLowerCase() && short !== short.toUpperCase()
-            ? short.toLowerCase()
-            : short,
-        ),
-      );
-    }
+    const acronym = short === short.toUpperCase() && !short.endsWith('.');
+    const current = text;
+    text = tidy(
+      current.replace(pattern, (match, offset: number) => {
+        // Le dernier mot reste entier, sauf remplacement par un sigle.
+        if (offset + match.length >= current.length && !acronym) return match;
+        // Casse conservée : « opérations » devient « opér. », « Opérations » devient « Opér. ».
+        return match[0] === match[0]?.toLowerCase() && !acronym ? short.toLowerCase() : short;
+      }),
+    );
   }
   if (fits(text, max)) return text;
 
-  // 2. Coupe générique : le mot le plus long (hors mots courts et déjà abrégés) garde ses
-  //    quatre premières lettres et un point, jusqu'à ce que le texte tienne.
-  for (;;) {
-    const words = text.split(' ');
-    let longest = -1;
-    for (const [index, word] of words.entries()) {
-      const plain = word.replace(/[.,;:]$/u, '');
-      if (KEEP.has(plain.toLowerCase()) || word.endsWith('.') || [...plain].length <= 5) continue;
-      if (longest < 0 || [...word].length > [...words[longest]!].length) longest = index;
-    }
-    if (longest < 0) break;
-    words[longest] = `${[...words[longest]!].slice(0, 4).join('')}.`;
-    text = words.join(' ');
-    if (fits(text, max)) return text;
-  }
-  // 3. Dernier recours (mots tous déjà courts) : la ligne est coupée par l'affichage (…).
-  return text;
+  // 2. Premiers mots retirés : « Resp. des opérations » devient « des opérations ».
+  const words = text.split(' ');
+  while (words.length > 1 && !fits(words.join(' '), max)) words.shift();
+  // Jamais de ligne commençant par une conjonction (« et administration »).
+  while (words.length > 1 && /^(et|and|&)$/iu.test(words[0]!)) words.shift();
+  // Dernier mot seul trop long : l'affichage le termine par des points de suspension.
+  return words.join(' ');
 }
 
 /**
  * Nombre de caractères tenant dans une colonne de valeur du badge, pour un texte de 2,6 % de la
- * largeur de la carte (largeur moyenne d'un caractère de Plus Jakarta Sans : 0,5 em ; au-delà, l'affichage coupe la
+ * largeur de la carte (largeur moyenne d'un caractère de Plus Jakarta Sans, avec marge : 0,56 em ; au-delà, l'affichage coupe la
  * ligne par des points de suspension, jamais sur deux lignes).
  */
 export const charactersFor = (widthCqw: number, fontCqw = 2.6) =>
-  Math.floor(widthCqw / (fontCqw * 0.5));
+  Math.floor(widthCqw / (fontCqw * 0.56));

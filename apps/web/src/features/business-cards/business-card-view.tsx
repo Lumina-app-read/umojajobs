@@ -314,7 +314,7 @@ function BrandBlock(props: BusinessCardViewProps & { logoClass: string }) {
         {content.company.name || <span className="opacity-40">{labels.companyPlaceholder}</span>}
       </p>
       {content.company.tagline && (
-        <p className="-mt-[0.8cqw] max-w-full truncate text-[1.9cqw] font-medium tracking-[0.26em] text-[#475569] uppercase">
+        <p className="-mt-[0.8cqw] line-clamp-2 max-w-full text-[1.9cqw] leading-[1.3] font-medium tracking-[0.14em] text-balance text-[#475569] uppercase">
           {content.company.tagline}
         </p>
       )}
@@ -346,12 +346,12 @@ function BandFront(props: BusinessCardViewProps) {
       <Art>
         <BandGradient />
         <rect width="100" height={H} fill="#ffffff" />
-        <polygon points={`0,49 65,49 71,56.5 0,56.5`} fill="url(#bc-band)" />
-        <polygon points={`68.5,49 100,49 100,56.5 74.5,56.5`} fill="var(--accent)" />
+        <polygon points={`0,54 65,54 71,61 0,61`} fill="url(#bc-band)" />
+        <polygon points={`68.5,54 100,54 100,61 74.5,61`} fill="var(--accent)" />
       </Art>
-      <div className="absolute top-[8cqw] left-[7cqw] w-[52%]">
+      <div className="absolute top-[6.5cqw] left-[7cqw] w-[52%]">
         <Identity {...props} />
-        <ul className="mt-[3.6cqw] grid gap-[1.5cqw]">
+        <ul className="mt-[3cqw] grid gap-[1.3cqw]">
           {rows
             .filter((row) => row.value)
             .map(({ icon: Icon, value }) => (
@@ -364,10 +364,10 @@ function BandFront(props: BusinessCardViewProps) {
             ))}
         </ul>
       </div>
-      <div className="absolute top-[8cqw] right-[5cqw] flex h-[38cqw] w-[36%] items-center justify-center">
+      <div className="absolute top-[6.5cqw] right-[5cqw] flex h-[44cqw] w-[36%] items-center justify-center">
         <BrandBlock {...props} logoClass="h-[10cqw] max-w-[30cqw]" />
       </div>
-      <div className="absolute top-[75.7%] left-[7cqw] flex h-[11.6%] w-[56%] items-center gap-[1.8cqw] text-(--on-accent)">
+      <div className="absolute top-[83.5%] left-[7cqw] flex h-[10.8%] w-[56%] items-center gap-[1.8cqw] text-(--on-accent)">
         {content.contact.address && (
           <>
             <span className="grid size-[3.4cqw] shrink-0 place-items-center rounded-[0.5cqw] bg-white text-(--accent)">
@@ -376,9 +376,6 @@ function BandFront(props: BusinessCardViewProps) {
             <span className="truncate text-[2.2cqw]">{content.contact.address}</span>
           </>
         )}
-      </div>
-      <div className="absolute top-[75.7%] right-[5cqw] flex h-[11.6%] w-[24%] items-center justify-end text-(--on-accent)">
-        <span className="truncate text-[2.2cqw] font-medium">{content.backNote}</span>
       </div>
     </>
   );
@@ -392,24 +389,24 @@ function BandBack(props: BusinessCardViewProps) {
       <Art>
         <BandGradient />
         <rect width="100" height={H} fill="#ffffff" />
-        <polygon points={`0,49 100,49 100,56.5 0,56.5`} fill="url(#bc-band)" />
-        <polygon points={`18,49 29,49 23,56.5 12,56.5`} fill="#ffffff" opacity="0.18" />
-        <polygon points={`71,49 82,49 88,56.5 77,56.5`} fill="#ffffff" opacity="0.18" />
+        <polygon points={`0,54 100,54 100,61 0,61`} fill="url(#bc-band)" />
+        <polygon points={`18,54 29,54 23.4,61 12.4,61`} fill="#ffffff" opacity="0.18" />
+        <polygon points={`71,54 82,54 87.6,61 76.6,61`} fill="#ffffff" opacity="0.18" />
       </Art>
       <div
         className={cn(
-          'absolute top-[6cqw] flex h-[44cqw] items-center justify-center',
+          'absolute top-[5cqw] flex h-[47cqw] items-center justify-center',
           qr ? 'left-[6cqw] w-[58%]' : 'inset-x-[8cqw]',
         )}
       >
         <BrandBlock {...props} logoClass="h-[12cqw] max-w-[34cqw]" />
       </div>
       {qr && (
-        <div className="absolute top-[6cqw] right-[7cqw] flex h-[44cqw] items-center">
+        <div className="absolute top-[5cqw] right-[7cqw] flex h-[47cqw] items-center">
           <QrCode value={qr} color="var(--qr)" className="block size-[19cqw]" />
         </div>
       )}
-      <div className="absolute inset-x-[10cqw] top-[75.7%] flex h-[11.6%] items-center justify-center">
+      <div className="absolute inset-x-[10cqw] top-[83.5%] flex h-[10.8%] items-center justify-center">
         <span className="truncate text-[2.5cqw] font-semibold tracking-[0.12em] text-(--on-accent)">
           {website(content.contact.website) || content.backNote}
         </span>
