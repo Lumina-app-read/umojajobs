@@ -1,6 +1,6 @@
 # Déploiement en production
 
-Ce guide met Umoja Jobs en ligne sur un serveur Linux (VPS) avec Docker. Une seule commande
+Ce guide met CM-Services en ligne sur un serveur Linux (VPS) avec Docker. Une seule commande
 démarre toute la pile ; seul Nginx est exposé à Internet.
 
 ## Architecture

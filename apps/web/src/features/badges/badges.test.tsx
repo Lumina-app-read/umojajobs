@@ -14,7 +14,7 @@ const LABELS: BadgeLabels = {
   department: 'Service',
   validUntil: 'Valide jusqu’au',
   companyContact: 'Société',
-  createdOn: 'Badge créé sur Umoja Jobs',
+  createdOn: 'Badge créé sur CM-Services',
   photoMissing: 'Photo',
   logoMissing: 'Logo',
   namePlaceholder: 'Nom du titulaire',
@@ -89,7 +89,7 @@ describe('badge : rendu recto et verso', () => {
   it('recto seul : code QR de vérification et mention de la plateforme', () => {
     const { container } = render(<BadgeCard {...props()} />);
     expect(container.querySelector('svg path[d^="M"]')).not.toBeNull();
-    expect(screen.getByText('Badge créé sur Umoja Jobs')).toBeInTheDocument();
+    expect(screen.getByText('Badge créé sur CM-Services')).toBeInTheDocument();
   });
 
   it('affiche la date dans la langue du badge et les images fournies', () => {

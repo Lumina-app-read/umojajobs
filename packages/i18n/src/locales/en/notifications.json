@@ -11,7 +11,7 @@
   "open": "Open",
   "bell": "{count, plural, =0 {Notifications} one {Notifications, # unread} other {Notifications, # unread}}",
   "seeAll": "See all notifications",
-  "emailFooter": "You can also find this notification in your Umoja Jobs account.",
+  "emailFooter": "You can also find this notification in your CM-Services account.",
   "withdrawalStatus": {
     "pending": "pending",
     "under_review": "under review",
@@ -63,7 +63,7 @@
     },
     "account_suspended": {
       "title": "Account suspended",
-      "body": "Your Umoja Jobs account has been suspended. For any question, contact our support."
+      "body": "Your CM-Services account has been suspended. For any question, contact our support."
     }
   }
 }

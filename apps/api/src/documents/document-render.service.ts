@@ -12,8 +12,8 @@ const MAX_SCALE = 2.5;
 /** Au-delà, les pages suivantes ne sont pas proposées (une annonce dépasse rarement quelques pages). */
 export const MAX_RENDERED_PAGES = 30;
 const CACHE_TTL_SECONDS = 6 * 60 * 60;
-// v2 : mention « Publiée par … sur Umoja Jobs » (changement de nom).
-const CACHE_VERSION = 'v2';
+// v3 : mention « Publiée par … sur CM-Services » (nouveau nom, 8 décembre 2026).
+const CACHE_VERSION = 'v3';
 
 type PdfJs = typeof PdfJsModule;
 type LoadingTask = ReturnType<PdfJs['getDocument']>;
@@ -22,7 +22,7 @@ export interface RenderSource {
   fileId: string;
   storageKey: string;
   mimeType: string;
-  /** Mention incrustée sur chaque page : « Publiée par … sur Umoja Jobs ». */
+  /** Mention incrustée sur chaque page : « Publiée par … sur CM-Services ». */
   watermark: string;
 }
 

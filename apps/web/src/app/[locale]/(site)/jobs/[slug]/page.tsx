@@ -56,7 +56,7 @@ function jobPostingJsonLd(offer: PublicJobOfferDetail, locale: string): string |
     datePosted: offer.publishedAt,
     validThrough: offer.endsAt,
     url: `${SITE_URL}/${locale}/jobs/${offer.slug}`,
-    identifier: { '@type': 'PropertyValue', name: 'Umoja Jobs', value: offer.slug },
+    identifier: { '@type': 'PropertyValue', name: 'CM-Services', value: offer.slug },
     // Candidature auprès de l'employeur, après déverrouillage : pas de candidature directe ici.
     directApply: false,
     employmentType: EMPLOYMENT_TYPE[offer.contractType],

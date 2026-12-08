@@ -30,7 +30,7 @@ export async function generateMetadata({
     title: `${APP_NAME} · ${t('tagline')}`,
     description: t('description'),
   });
-  // Titre complet : le modèle « … · Umoja Jobs » ne s'applique pas à l'accueil.
+  // Titre complet : le modèle « … · CM-Services » ne s'applique pas à l'accueil.
   return { ...metadata, title: { absolute: metadata.title } };
 }
 

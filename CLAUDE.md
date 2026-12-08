@@ -1,9 +1,9 @@
-# CLAUDE.md — Umoja Jobs
+# CLAUDE.md — CM-Services
 
 ## 1. IDENTITÉ DU PROJET
 
-- Nom : Umoja Jobs (anciennement OPPORTINITIES, renommé par le propriétaire le 12 novembre 2026).
-- Les noms techniques internes (paquets `@opportinities/*`, base de données) conservent l'ancien nom ; tout ce que voit l'utilisateur utilise « Umoja Jobs ».
+- Nom : CM-Services (anciennement Umoja Jobs, et OPPORTINITIES à l’origine ; renommé par le propriétaire le 8 décembre 2026).
+- Les noms techniques internes (paquets `@opportinities/*`, base de données, cookies et services Docker `umoja*`) conservent l'ancien nom ; tout ce que voit l’utilisateur utilise « CM-Services ».
 - Type : SaaS panafricain de partage d'offres d'emploi et de création de documents professionnels.
 - Marché initial : les 54 pays africains.
 - Langues : français et anglais.
@@ -70,7 +70,7 @@ Utiliser des contrats API cohérents et des types partagés pour limiter les inc
 
 ## 4. MISSION DU PRODUIT
 
-Umoja Jobs doit permettre :
+CM-Services doit permettre :
 
 1. De découvrir des offres d'emploi fiables.
 2. De partager gratuitement des opportunités trouvées sur des sources externes.
@@ -591,4 +591,4 @@ Le rapport doit confirmer la faisabilité de la stack Next.js + NestJS + Postgre
 
 Attendre l'approbation explicite du propriétaire avant toute implémentation.
 
-**Objectif final : faire d'Umoja Jobs une plateforme panafricaine fiable, sécurisée, bilingue et évolutive pour les opportunités professionnelles et les documents de candidature.**
+**Objectif final : faire de CM-Services une plateforme panafricaine fiable, sécurisée, bilingue et évolutive pour les opportunités professionnelles et les documents de candidature.**

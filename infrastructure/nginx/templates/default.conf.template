@@ -1,4 +1,4 @@
-# Proxy inverse d'Umoja Jobs (production). Modèle traité au démarrage du conteneur Nginx :
+# Proxy inverse d'CM-Services (production). Modèle traité au démarrage du conteneur Nginx :
 # ${SERVER_NAME} est remplacé par la variable d'environnement du même nom ; les variables Nginx
 # ($host, $remote_addr...) restent intactes.
 #

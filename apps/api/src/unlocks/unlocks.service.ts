@@ -403,7 +403,7 @@ export class UnlocksService {
       fileId: file.id,
       storageKey: file.storageKey,
       mimeType: file.mimeType,
-      watermark: `Publiée par ${publisherName(file.jobOffer.contributor)} sur Umoja Jobs`,
+      watermark: `Publiée par ${publisherName(file.jobOffer.contributor)} sur CM-Services`,
     };
   }
 }

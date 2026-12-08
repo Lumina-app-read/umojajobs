@@ -48,7 +48,7 @@ export function publicPageMetadata(input: {
       description: input.description,
       url: `/${input.locale}${input.path === '/' ? '' : input.path}`,
       locale: input.locale === 'en' ? 'en_US' : 'fr_FR',
-      images: [{ url: '/images/logos/logo-white.png', width: 3264, height: 1836, alt: APP_NAME }],
+      images: [{ url: '/images/logos/logo-white.png', width: 3264, height: 2169, alt: APP_NAME }],
     },
   };
 }

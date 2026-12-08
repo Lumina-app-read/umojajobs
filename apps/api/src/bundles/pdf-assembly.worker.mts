@@ -179,8 +179,8 @@ async function run(task: Task): Promise<{ pages: number; pdf?: Uint8Array }> {
   if (task.operation === 'inspect') return { pages: (await load(task.pdf)).getPageCount() };
   const output = await PDFDocument.create();
   output.setTitle(task.title, { showInWindowTitleBar: true });
-  output.setProducer('Umoja Jobs');
-  output.setCreator('Umoja Jobs');
+  output.setProducer('CM-Services');
+  output.setCreator('CM-Services');
   for (const part of task.parts) {
     // Copie : pdf-lib lit le tampon entier, sans tenir compte du décalage d'une vue partagée.
     if (part.kind === 'image') {

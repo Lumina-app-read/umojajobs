@@ -11,7 +11,7 @@
     "dashboard": "Dashboard",
     "logout": "Sign out",
     "skipToContent": "Skip to main content",
-    "homeLabel": "Umoja Jobs home",
+    "homeLabel": "CM-Services home",
     "jobs": "Job offers",
     "share": "Share an offer",
     "careerStudio": "Career Studio",
@@ -40,7 +40,7 @@
     "submitting": "Sending…"
   },
   "footer": {
-    "rights": "© {year} Umoja Jobs. All rights reserved.",
+    "rights": "© {year} CM-Services. All rights reserved.",
     "terms": "Terms of use",
     "privacy": "Privacy policy",
     "geonames": "Geographic data: GeoNames, CC BY 4.0 licence.",

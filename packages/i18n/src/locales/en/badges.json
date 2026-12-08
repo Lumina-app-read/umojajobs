@@ -132,7 +132,7 @@
     "department": "Department",
     "validUntil": "Valid until",
     "companyContact": "Company",
-    "createdOn": "Badge created on Umoja Jobs",
+    "createdOn": "Badge created on CM-Services",
     "photoMissing": "Photo",
     "logoMissing": "Logo",
     "namePlaceholder": "Holder name",
@@ -194,12 +194,12 @@
     "issuedAt": "Issued on",
     "revokedAt": "Revoked on",
     "unavailable": "Verification is temporarily unavailable. Try again in a moment.",
-    "disclaimer": "Information declared by the holder when creating the badge, not verified by the company or by Umoja Jobs.",
+    "disclaimer": "Information declared by the holder when creating the badge, not verified by the company or by CM-Services.",
     "checkedAt": "Checked on {date}.",
     "status": {
       "valid": {
         "title": "Valid badge",
-        "body": "This badge was issued on Umoja Jobs and has not been revoked."
+        "body": "This badge was issued on CM-Services and has not been revoked."
       },
       "expired": {
         "title": "Expired badge",
@@ -211,7 +211,7 @@
       },
       "unknown": {
         "title": "Badge not found",
-        "body": "This code matches no badge issued on Umoja Jobs. The badge shown may be counterfeit."
+        "body": "This code matches no badge issued on CM-Services. The badge shown may be counterfeit."
       }
     }
   }

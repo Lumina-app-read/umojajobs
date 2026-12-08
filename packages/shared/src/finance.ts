@@ -172,7 +172,7 @@ export interface UnlockedContentsResponse {
   applicationInstructions: string | null;
   applicationPhone: string | null;
   contributorTips: string | null;
-  /** Contributeur affiché sur les documents (« Publiée par … sur Umoja Jobs »). */
+  /** Contributeur affiché sur les documents (« Publiée par … sur CM-Services »). */
   publishedBy: string;
   files: UnlockedFile[];
 }
