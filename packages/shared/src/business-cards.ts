@@ -6,8 +6,8 @@ import { type Locale } from './locales';
  */
 export const BUSINESS_CARD_MM = { width: 85, height: 55 } as const;
 
-/** Flèche : panneau blanc à pointe ; Vague : courbes de la couleur et de sa nuance claire. */
-export const BUSINESS_CARD_TEMPLATES = ['arrow', 'wave'] as const;
+/** Flèche (panneau à pointe), Vague (courbes), Bande (bande en bas), Bordure (bord foncé à encoche). */
+export const BUSINESS_CARD_TEMPLATES = ['arrow', 'wave', 'band', 'edge'] as const;
 export type BusinessCardTemplate = (typeof BUSINESS_CARD_TEMPLATES)[number];
 export const DEFAULT_BUSINESS_CARD_TEMPLATE: BusinessCardTemplate = 'arrow';
 

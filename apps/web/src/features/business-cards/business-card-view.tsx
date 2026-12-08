@@ -286,12 +286,217 @@ function WaveBack(props: BusinessCardViewProps) {
   );
 }
 
+// --- Bande : fond blanc, bande dégradée en bas avec coupe en biais -----------------------------
+
+const INK = '#0b1220';
+
+function Identity({ content, labels }: BusinessCardViewProps) {
+  return (
+    <div className="min-w-0">
+      <p className="truncate text-[4.6cqw] leading-tight font-extrabold tracking-[0.04em] text-[#1f2937] uppercase">
+        {content.person.fullName || <span className="opacity-40">{labels.namePlaceholder}</span>}
+      </p>
+      {content.person.jobTitle && (
+        <p className="mt-[0.4cqw] truncate text-[2.3cqw] font-medium tracking-[0.12em] text-[#475569]">
+          {content.person.jobTitle}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function BrandBlock(props: BusinessCardViewProps & { logoClass: string }) {
+  const { content, logo, labels, logoClass } = props;
+  return (
+    <div className="flex min-w-0 flex-col items-center gap-[1.6cqw] text-center">
+      {logo && <Logo src={logo} className={logoClass} />}
+      <p className="line-clamp-2 text-[4.6cqw] leading-[1.05] font-extrabold text-[#1f2937] uppercase">
+        {content.company.name || <span className="opacity-40">{labels.companyPlaceholder}</span>}
+      </p>
+      {content.company.tagline && (
+        <p className="-mt-[0.8cqw] max-w-full truncate text-[1.9cqw] font-medium tracking-[0.26em] text-[#475569] uppercase">
+          {content.company.tagline}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function BandGradient() {
+  return (
+    <defs>
+      <linearGradient id="bc-band" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stopColor="var(--accent)" />
+        <stop offset="1" stopColor="var(--accent-soft)" />
+      </linearGradient>
+    </defs>
+  );
+}
+
+function BandFront(props: BusinessCardViewProps) {
+  const { content } = props;
+  const rows: { icon: LucideIcon; value: string }[] = [
+    { icon: Phone, value: content.contact.phone },
+    { icon: Phone, value: content.contact.mobile },
+    { icon: Mail, value: content.contact.email },
+    { icon: Globe, value: website(content.contact.website) },
+  ];
+  return (
+    <>
+      <Art>
+        <BandGradient />
+        <rect width="100" height={H} fill="#ffffff" />
+        <polygon points={`0,49 65,49 71,56.5 0,56.5`} fill="url(#bc-band)" />
+        <polygon points={`68.5,49 100,49 100,56.5 74.5,56.5`} fill="var(--accent)" />
+      </Art>
+      <div className="absolute top-[8cqw] left-[7cqw] w-[52%]">
+        <Identity {...props} />
+        <ul className="mt-[3.6cqw] grid gap-[1.5cqw]">
+          {rows
+            .filter((row) => row.value)
+            .map(({ icon: Icon, value }) => (
+              <li key={value} className="flex min-w-0 items-center gap-[2cqw]">
+                <span className="grid size-[3.8cqw] shrink-0 place-items-center rounded-[0.6cqw] bg-(--accent) text-(--on-accent)">
+                  <Icon className="size-[2.3cqw]" strokeWidth={2.4} aria-hidden="true" />
+                </span>
+                <span className="truncate text-[2.3cqw] text-[#1f2937]">{value}</span>
+              </li>
+            ))}
+        </ul>
+      </div>
+      <div className="absolute top-[8cqw] right-[5cqw] flex h-[38cqw] w-[36%] items-center justify-center">
+        <BrandBlock {...props} logoClass="h-[10cqw] max-w-[30cqw]" />
+      </div>
+      <div className="absolute top-[75.7%] left-[7cqw] flex h-[11.6%] w-[56%] items-center gap-[1.8cqw] text-(--on-accent)">
+        {content.contact.address && (
+          <>
+            <span className="grid size-[3.4cqw] shrink-0 place-items-center rounded-[0.5cqw] bg-white text-(--accent)">
+              <MapPin className="size-[2.2cqw]" strokeWidth={2.4} aria-hidden="true" />
+            </span>
+            <span className="truncate text-[2.2cqw]">{content.contact.address}</span>
+          </>
+        )}
+      </div>
+      <div className="absolute top-[75.7%] right-[5cqw] flex h-[11.6%] w-[24%] items-center justify-end text-(--on-accent)">
+        <span className="truncate text-[2.2cqw] font-medium">{content.backNote}</span>
+      </div>
+    </>
+  );
+}
+
+function BandBack(props: BusinessCardViewProps) {
+  const { content } = props;
+  const qr = businessCardQrValue(content);
+  return (
+    <>
+      <Art>
+        <BandGradient />
+        <rect width="100" height={H} fill="#ffffff" />
+        <polygon points={`0,49 100,49 100,56.5 0,56.5`} fill="url(#bc-band)" />
+        <polygon points={`18,49 29,49 23,56.5 12,56.5`} fill="#ffffff" opacity="0.18" />
+        <polygon points={`71,49 82,49 88,56.5 77,56.5`} fill="#ffffff" opacity="0.18" />
+      </Art>
+      <div
+        className={cn(
+          'absolute top-[6cqw] flex h-[44cqw] items-center justify-center',
+          qr ? 'left-[6cqw] w-[58%]' : 'inset-x-[8cqw]',
+        )}
+      >
+        <BrandBlock {...props} logoClass="h-[12cqw] max-w-[34cqw]" />
+      </div>
+      {qr && (
+        <div className="absolute top-[6cqw] right-[7cqw] flex h-[44cqw] items-center">
+          <QrCode value={qr} color="var(--qr)" className="block size-[19cqw]" />
+        </div>
+      )}
+      <div className="absolute inset-x-[10cqw] top-[75.7%] flex h-[11.6%] items-center justify-center">
+        <span className="truncate text-[2.5cqw] font-semibold tracking-[0.12em] text-(--on-accent)">
+          {website(content.contact.website) || content.backNote}
+        </span>
+      </div>
+    </>
+  );
+}
+
+// --- Bordure : bord foncé à encoche portant les icônes, bandes croisées en bas -----------------
+
+function EdgeFront(props: BusinessCardViewProps) {
+  const { content } = props;
+  const qr = businessCardQrValue(content);
+  const rows: { icon: LucideIcon; value: string }[] = [
+    {
+      icon: Phone,
+      value: [content.contact.phone, content.contact.mobile].filter(Boolean).join(' · '),
+    },
+    { icon: Globe, value: website(content.contact.website) },
+    { icon: Mail, value: content.contact.email },
+    { icon: MapPin, value: content.contact.address },
+  ].filter((row) => row.value);
+  return (
+    <>
+      <Art>
+        <rect width="100" height={H} fill="#ffffff" />
+        <path
+          d={`M0,0 H6 V12 Q6,14 8,14 H9.5 Q11.5,14 11.5,16 V49 Q11.5,51 9.5,51 H6 V${H} H0 Z`}
+          fill={INK}
+        />
+        <polygon points={`6,${H} 6,53 62,53 57,${H}`} fill="var(--accent)" />
+        <polygon points={`70,48 100,48 100,52 67,52`} fill={INK} />
+        <polygon points={`65.5,55 100,55 100,${H} 61.5,${H}`} fill="var(--accent)" />
+      </Art>
+      <div className="absolute top-[7cqw] left-[17cqw] w-[44%]">
+        <Identity {...props} />
+        <ul className="mt-[4.5cqw] grid gap-[1.8cqw]">
+          {rows.map(({ icon: Icon, value }) => (
+            <li key={value} className="relative flex min-h-[3cqw] items-center">
+              <Icon
+                className="absolute -left-[12.6cqw] size-[2.8cqw] text-(--accent-soft)"
+                strokeWidth={2.4}
+                aria-hidden="true"
+              />
+              <span className="truncate text-[2.3cqw] leading-[1.1] text-[#1f2937]">{value}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="absolute top-[5cqw] right-[5cqw] flex w-[32%] flex-col items-center gap-[2.4cqw]">
+        <BrandBlock {...props} logoClass="h-[9cqw] max-w-[26cqw]" />
+        {qr && <QrCode value={qr} color={INK} className="block size-[11cqw]" />}
+      </div>
+    </>
+  );
+}
+
+function EdgeBack(props: BusinessCardViewProps) {
+  const { content } = props;
+  return (
+    <>
+      <Art>
+        <rect width="100" height={H} fill="#ffffff" />
+        <polygon points={`0,46 27,46 32,51 0,51`} fill={INK} />
+        <polygon points={`100,46 73,46 68,51 100,51`} fill={INK} />
+        <rect y="56" width="100" height={H - 56} fill="var(--accent)" />
+      </Art>
+      <div className="absolute inset-x-[10cqw] top-[6cqw] flex h-[38cqw] items-center justify-center">
+        <BrandBlock {...props} logoClass="h-[13cqw] max-w-[34cqw]" />
+      </div>
+      <div className="absolute inset-x-[30cqw] top-[72%] flex h-[13%] items-center justify-center">
+        <span className="truncate text-[2.4cqw] font-medium text-[#1f2937]">
+          {website(content.contact.website) || content.backNote}
+        </span>
+      </div>
+    </>
+  );
+}
+
 const FACES: Record<
   BusinessCardTemplate,
   Record<BusinessCardSide, (props: BusinessCardViewProps) => ReactNode>
 > = {
   arrow: { front: ArrowFront, back: ArrowBack },
   wave: { front: WaveFront, back: WaveBack },
+  band: { front: BandFront, back: BandBack },
+  edge: { front: EdgeFront, back: EdgeBack },
 };
 
 /**

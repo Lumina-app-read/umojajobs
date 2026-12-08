@@ -1,8 +1,9 @@
 import { businessCardVcard, emptyBusinessCardContent } from '@opportinities/shared';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { validateBusinessCard } from './business-card-editor';
 import { businessCardQrValue, BusinessCardView } from './business-card-view';
+vi.mock('@/i18n/navigation', async () => (await import('@/test/navigation-mock')).navigationMock);
 
 function content() {
   const value = emptyBusinessCardContent();
@@ -49,7 +50,7 @@ describe('carte de visite', () => {
     ).toBeNull();
   });
 
-  it.each(['arrow', 'wave'] as const)(
+  it.each(['arrow', 'wave', 'band', 'edge'] as const)(
     'modèle %s : recto avec identité et coordonnées',
     (template) => {
       render(

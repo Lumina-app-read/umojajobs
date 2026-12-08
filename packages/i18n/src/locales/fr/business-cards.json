@@ -100,7 +100,9 @@
     },
     "templates": {
       "arrow": "Flèche",
-      "wave": "Vague"
+      "wave": "Vague",
+      "band": "Bande",
+      "edge": "Bordure"
     },
     "errors": {
       "email": "Adresse email invalide.",
