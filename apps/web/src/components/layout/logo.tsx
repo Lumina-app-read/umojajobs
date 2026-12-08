@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 const FULL_RATIO = 392 / 256;
 const MARK_RATIO = 473 / 256;
 /** Le logo complet est empilé : plus haut que le symbole seul pour rester lisible. */
-const FULL_SCALE = 1.5;
+const FULL_SCALE = 1.25;
 
 /** Une image du logo, en bleu sur fond clair et en blanc sur fond sombre. */
 function ThemedImage({

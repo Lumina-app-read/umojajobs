@@ -83,7 +83,7 @@ Toutes les couleurs sont des **jetons sémantiques** (`--bg`, `--surface`, `--te
 | `navy` | `#0D1B4C` | `#0D1B4C` | Identité, bandeaux, panneau d'inscription |
 | `accent` (ambre) | `#9A5B00` | `#F5B544` | Gains, nouveautés : usage rare |
 
-**Logo** (fourni par le propriétaire, `public/images/logos`) : sources `logo-white.png` (bleu, pour fond clair) et `logo-dark.png` (blanc, pour fond sombre). Versions recadrées de 256 px de haut utilisées par le composant `Logo` : `cm-logo-light.png`, `cm-logo-dark.png` (symbole au-dessus de « Services », affiché à 1,5 fois la hauteur demandée) et `cm-mark-light.png`, `cm-mark-dark.png` (symbole seul, petits écrans). Favicons tirés de `images/favicon/favicon.png` (symbole bleu sur carré bleu clair) : `app/favicon.ico` (16, 32, 48 px), `icon.png` (512 px), `apple-icon.png` (180 px).
+**Logo** (fourni par le propriétaire, `public/images/logos`) : sources `logo-white.png` (bleu, pour fond clair) et `logo-dark.png` (blanc, pour fond sombre). Versions recadrées de 256 px de haut utilisées par le composant `Logo` : `cm-logo-light.png`, `cm-logo-dark.png` (symbole au-dessus de « Services », affiché à 1,25 fois la hauteur demandée) et `cm-mark-light.png`, `cm-mark-dark.png` (symbole seul, petits écrans). Favicons tirés de `images/favicon/favicon.png` (symbole bleu sur carré bleu clair) : `app/favicon.ico` (16, 32, 48 px), `icon.png` (512 px), `apple-icon.png` (180 px).
 
 ### Neutres (légèrement teintés de bleu, jamais de gris pur)
 
