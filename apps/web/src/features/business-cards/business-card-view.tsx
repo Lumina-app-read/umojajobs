@@ -5,8 +5,8 @@ import {
   businessCardVcard,
   readableTextOn,
 } from '@opportinities/shared';
-import { Globe, Mail, MapPin, Phone, Smartphone, type LucideIcon } from 'lucide-react';
-import { type CSSProperties } from 'react';
+import { Globe, House, Mail, MapPin, Phone, type LucideIcon } from 'lucide-react';
+import { type CSSProperties, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { QrCode } from '@/features/badges/badge-card';
 
@@ -32,178 +32,296 @@ export function businessCardQrValue(content: BusinessCardContent): string | null
   return null;
 }
 
+/** Repère du dessin : 100 × 64,7 (proportions 85 × 55 mm), étiré sur toute la carte. */
+const H = 64.7;
+
 function Logo({ src, className }: { src?: string; className?: string }) {
   if (!src) return null;
   // eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API
   return <img src={src} alt="" className={cn('object-contain', className)} />;
 }
 
-/** Coordonnées du recto, une par ligne, avec leur pictogramme. */
-function Contacts({ content, light }: { content: BusinessCardContent; light?: boolean }) {
-  const { contact } = content;
-  const rows: [LucideIcon, string][] = [
-    [Phone, contact.phone],
-    [Smartphone, contact.mobile],
-    [Mail, contact.email],
-    [Globe, contact.website.replace(/^https?:\/\//i, '')],
-    [MapPin, contact.address],
-  ];
+function Art({ children }: { children: ReactNode }) {
   return (
-    <ul className="grid gap-[1.1cqw]">
-      {rows
-        .filter(([, value]) => value)
-        .map(([Icon, value]) => (
-          <li
-            key={value}
-            className="flex min-w-0 items-center gap-[1.4cqw] text-[2.75cqw] leading-tight"
-          >
-            <Icon
-              className={cn('size-[3cqw] shrink-0', light ? 'text-white/85' : 'text-(--accent)')}
-              aria-hidden="true"
-            />
-            <span className="truncate">{value}</span>
-          </li>
-        ))}
-    </ul>
+    <svg
+      viewBox={`0 0 100 ${H}`}
+      preserveAspectRatio="none"
+      className="absolute inset-0 size-full"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
   );
 }
 
-function Name({ content, labels, className }: BusinessCardViewProps & { className?: string }) {
+const website = (value: string) => value.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+
+/** Coordonnées regroupées comme sur une carte imprimée : téléphones, en ligne, adresse. */
+function contactGroups(content: BusinessCardContent): { icon: LucideIcon; lines: string[] }[] {
+  const { contact } = content;
+  return [
+    { icon: Phone, lines: [contact.phone, contact.mobile] },
+    { icon: Mail, lines: [contact.email, website(contact.website)] },
+    { icon: House, lines: [contact.address] },
+  ]
+    .map((group) => ({ ...group, lines: group.lines.filter(Boolean) }))
+    .filter((group) => group.lines.length > 0);
+}
+
+/** Nom de la société et activité, en capitales espacées. */
+function Brand({ content, labels, tone }: BusinessCardViewProps & { tone: 'accent' | 'light' }) {
   return (
-    <div className={cn('min-w-0', className)}>
-      <p className="truncate text-[5.6cqw] leading-[1.1] font-bold tracking-[-0.01em]">
-        {content.person.fullName || <span className="opacity-40">{labels.namePlaceholder}</span>}
+    <div className="min-w-0 text-center">
+      <p
+        className={cn(
+          'line-clamp-2 text-[4.6cqw] leading-[1.05] font-extrabold tracking-[0.02em] uppercase',
+          tone === 'accent' ? 'text-(--accent)' : 'text-(--on-accent)',
+        )}
+      >
+        {content.company.name || <span className="opacity-50">{labels.companyPlaceholder}</span>}
       </p>
-      {content.person.jobTitle && (
-        <p className="mt-[0.8cqw] truncate text-[3.1cqw] font-semibold text-(--accent)">
-          {content.person.jobTitle}
+      {content.company.tagline && (
+        <p
+          className={cn(
+            'mt-[0.8cqw] truncate text-[1.9cqw] font-semibold tracking-[0.28em] uppercase',
+            tone === 'accent' ? 'text-(--accent)' : 'text-(--on-accent)',
+          )}
+        >
+          {content.company.tagline}
         </p>
       )}
     </div>
   );
 }
 
-function Company({ content, labels, light }: BusinessCardViewProps & { light?: boolean }) {
-  return (
-    <div className="min-w-0">
-      <p className={cn('truncate text-[3.3cqw] leading-tight font-bold', light && 'text-inherit')}>
-        {content.company.name || <span className="opacity-50">{labels.companyPlaceholder}</span>}
-      </p>
-      {content.company.tagline && (
-        <p className="truncate text-[2.3cqw] leading-tight opacity-80">{content.company.tagline}</p>
-      )}
-    </div>
-  );
-}
+// --- Flèche : panneau blanc à pointe, effet de feuilles superposées --------------------------
 
-function Front(props: BusinessCardViewProps) {
-  const { template, content, logo } = props;
-  if (template === 'modern') {
-    return (
-      <div className="flex h-full">
-        <div className="flex w-[36%] flex-col items-center justify-center gap-[2.4cqw] bg-(--accent) px-[3cqw] text-center text-(--on-accent)">
-          {logo && (
-            <span className="grid h-[13cqw] w-[26cqw] place-items-center rounded-[1.6cqw] bg-white p-[1.4cqw]">
-              <Logo src={logo} className="max-h-full max-w-full" />
-            </span>
-          )}
-          <Company {...props} light />
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col justify-center gap-[3.4cqw] px-[5cqw]">
-          <Name {...props} />
-          <span className="h-[0.5cqw] w-[12cqw] rounded-full bg-(--accent)" />
-          <Contacts content={content} />
-        </div>
-      </div>
-    );
-  }
-  if (template === 'minimal') {
-    return (
-      <div className="flex h-full flex-col justify-between p-[6cqw] pb-[5cqw]">
-        <div className="flex items-start justify-between gap-[3cqw]">
-          <Name {...props} />
-          <Logo src={logo} className="h-[9cqw] max-w-[26cqw] shrink-0" />
-        </div>
-        <div className="flex items-end justify-between gap-[3cqw]">
-          <Contacts content={content} />
-          <span className="mb-[0.6cqw] h-[0.5cqw] w-[10cqw] shrink-0 rounded-full bg-(--accent)" />
-        </div>
-      </div>
-    );
-  }
-  // Classique : liseré de couleur, logo et société en tête, identité, coordonnées.
+function ArrowFront(props: BusinessCardViewProps) {
+  const { content, logo, labels } = props;
   return (
-    <div className="flex h-full">
-      <span className="w-[2.4cqw] shrink-0 bg-(--accent)" />
-      <div className="flex min-w-0 flex-1 flex-col justify-between p-[5.5cqw] pb-[5cqw]">
-        <div className="flex items-center gap-[2.5cqw]">
-          <Logo src={logo} className="h-[8cqw] max-w-[22cqw]" />
-          <Company {...props} />
-        </div>
-        <Name {...props} />
-        <Contacts content={content} />
+    <>
+      <Art>
+        <rect width="100" height={H} fill="var(--accent)" />
+        <polygon
+          points={`0,0 41,0 54,${H / 2} 41,${H} 0,${H}`}
+          fill="var(--accent-soft)"
+          opacity="0.55"
+        />
+        <polygon points={`0,0 37.5,0 50.5,${H / 2} 37.5,${H} 0,${H}`} fill="#ffffff" />
+        <polyline
+          points={`37.5,0 50.5,${H / 2} 37.5,${H}`}
+          fill="none"
+          stroke="#0b1220"
+          strokeOpacity="0.08"
+          strokeWidth="0.8"
+        />
+      </Art>
+      <div className="absolute inset-y-0 left-0 flex w-[42%] flex-col items-center justify-center gap-[2.4cqw] px-[4cqw]">
+        {logo && <Logo src={logo} className="h-[13cqw] max-w-[30cqw]" />}
+        <Brand {...props} tone="accent" />
       </div>
-    </div>
-  );
-}
-
-function Back(props: BusinessCardViewProps) {
-  const { template, content, logo } = props;
-  const qr = businessCardQrValue(content);
-  const minimal = template === 'minimal';
-  return (
-    <div
-      className={cn(
-        'flex h-full items-center gap-[5cqw] px-[7cqw]',
-        minimal ? 'bg-white text-[#0b1220]' : 'bg-(--accent) text-(--on-accent)',
-        qr ? 'justify-between' : 'justify-center text-center',
-      )}
-    >
-      <div className={cn('flex min-w-0 flex-col gap-[2.4cqw]', !qr && 'items-center')}>
-        {logo && (
-          <span
-            className={cn(
-              'grid h-[15cqw] w-[34cqw] place-items-center rounded-[1.8cqw] p-[1.6cqw]',
-              minimal ? 'bg-transparent' : 'bg-white',
-              qr ? 'place-items-start' : '',
+      <div className="absolute inset-y-0 right-0 flex w-[44%] flex-col justify-center gap-[3.6cqw] pr-[4.5cqw] text-(--on-accent)">
+        <div className="min-w-0">
+          <p className="truncate text-[4.4cqw] leading-tight font-extrabold tracking-[0.03em] uppercase">
+            {content.person.fullName || (
+              <span className="opacity-60">{labels.namePlaceholder}</span>
             )}
-          >
+          </p>
+          {content.person.jobTitle && (
+            <p className="mt-[0.5cqw] truncate text-[2.2cqw] font-medium tracking-[0.12em] opacity-90">
+              {content.person.jobTitle}
+            </p>
+          )}
+        </div>
+        <ul className="grid gap-[2.4cqw]">
+          {contactGroups(content).map(({ icon: Icon, lines }) => (
+            <li key={lines.join()} className="flex min-w-0 items-center gap-[2cqw]">
+              <span className="grid size-[4.6cqw] shrink-0 place-items-center rounded-[0.9cqw] bg-white text-(--accent)">
+                <Icon className="size-[2.8cqw]" strokeWidth={2.4} aria-hidden="true" />
+              </span>
+              <span className="grid min-w-0 text-[2.15cqw] leading-[1.25]">
+                {lines.map((line) => (
+                  <span key={line} className="truncate">
+                    {line}
+                  </span>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  );
+}
+
+function ArrowBack(props: BusinessCardViewProps) {
+  const { content, logo } = props;
+  const qr = businessCardQrValue(content);
+  return (
+    <>
+      <Art>
+        <rect width="100" height={H} fill="var(--accent)" />
+        {qr && (
+          <>
+            <polygon
+              points={`100,0 58,0 45,${H / 2} 58,${H} 100,${H}`}
+              fill="var(--accent-soft)"
+              opacity="0.55"
+            />
+            <polygon points={`100,0 61.5,0 48.5,${H / 2} 61.5,${H} 100,${H}`} fill="#ffffff" />
+            <polyline
+              points={`61.5,0 48.5,${H / 2} 61.5,${H}`}
+              fill="none"
+              stroke="#0b1220"
+              strokeOpacity="0.08"
+              strokeWidth="0.8"
+            />
+          </>
+        )}
+      </Art>
+      <div
+        className={cn(
+          'absolute inset-y-0 left-0 flex flex-col items-center justify-center gap-[2.6cqw] px-[5cqw]',
+          qr ? 'w-[50%]' : 'w-full',
+        )}
+      >
+        {logo && (
+          <span className="grid h-[15cqw] w-[30cqw] place-items-center rounded-[2cqw] bg-white p-[1.6cqw]">
             <Logo src={logo} className="max-h-full max-w-full" />
           </span>
         )}
-        <Company {...props} light={!minimal} />
+        <Brand {...props} tone="light" />
         {content.backNote && (
-          <p className="line-clamp-2 text-[2.6cqw] leading-snug opacity-85">{content.backNote}</p>
+          <p className="line-clamp-2 text-center text-[2.2cqw] leading-snug text-(--on-accent) opacity-85">
+            {content.backNote}
+          </p>
         )}
       </div>
       {qr && (
-        <div className="shrink-0 rounded-[1.6cqw] bg-white p-[1.2cqw] ring-[0.3cqw] ring-black/5">
-          <QrCode value={qr} className="block size-[24cqw]" />
+        <div className="absolute inset-y-0 right-0 grid w-[36%] place-items-center">
+          <QrCode value={qr} color="var(--qr)" className="block size-[22cqw]" />
         </div>
       )}
-    </div>
+    </>
   );
 }
 
+// --- Vague : courbes de la couleur principale et de sa nuance claire ---------------------------
+
+function WaveFront(props: BusinessCardViewProps) {
+  const { content, labels } = props;
+  const qr = businessCardQrValue(content);
+  const rows: { icon: LucideIcon; value: string }[] = [
+    { icon: MapPin, value: content.contact.address },
+    { icon: Globe, value: website(content.contact.website) },
+    { icon: Mail, value: content.contact.email },
+    {
+      icon: Phone,
+      value: [content.contact.phone, content.contact.mobile].filter(Boolean).join(' · '),
+    },
+  ];
+  return (
+    <>
+      <Art>
+        <rect width="100" height={H} fill="#ffffff" />
+        <path d={`M74,0 Q92,26 70,${H} L100,${H} L100,0 Z`} fill="var(--accent)" />
+        <path d={`M66,0 Q86,30 58,${H} L63,${H} Q90,30 71,0 Z`} fill="var(--accent-soft)" />
+        <path d={`M61,0 Q80,30 51,${H} L54.5,${H} Q83.5,30 64.5,0 Z`} fill="var(--accent)" />
+      </Art>
+      {qr && (
+        <div className="absolute top-[4.5cqw] right-[4.5cqw] rounded-[0.8cqw] bg-white p-[0.6cqw]">
+          <QrCode value={qr} color="var(--qr)" className="block size-[12cqw]" />
+        </div>
+      )}
+      <div className="absolute inset-y-0 left-0 flex w-[60%] flex-col justify-center gap-[4cqw] pl-[7cqw]">
+        <div className="min-w-0">
+          <p className="truncate text-[5cqw] leading-tight font-extrabold tracking-[0.02em] text-(--accent) uppercase">
+            {content.person.fullName || (
+              <span className="opacity-40">{labels.namePlaceholder}</span>
+            )}
+          </p>
+          {content.person.jobTitle && (
+            <p className="mt-[0.4cqw] truncate text-[2.6cqw] font-medium tracking-[0.14em] text-(--accent-soft) lowercase">
+              {content.person.jobTitle}
+            </p>
+          )}
+        </div>
+        <ul className="grid gap-[1.8cqw]">
+          {rows
+            .filter((row) => row.value)
+            .map(({ icon: Icon, value }) => (
+              <li key={value} className="flex min-w-0 items-center gap-[2.2cqw]">
+                <span className="grid size-[4.2cqw] shrink-0 place-items-center rounded-full bg-(--accent) text-(--on-accent)">
+                  <Icon className="size-[2.4cqw]" strokeWidth={2.4} aria-hidden="true" />
+                </span>
+                <span className="truncate text-[2.3cqw] text-[#1f2937]">{value}</span>
+              </li>
+            ))}
+        </ul>
+      </div>
+    </>
+  );
+}
+
+function WaveBack(props: BusinessCardViewProps) {
+  const { content, logo } = props;
+  return (
+    <>
+      <Art>
+        <rect width="100" height={H} fill="#ffffff" />
+        <path d={`M30,0 Q6,34 30,${H} L0,${H} L0,0 Z`} fill="var(--accent)" />
+        <path d={`M36,0 Q11,34 39,${H} L34,${H} Q7,34 31,0 Z`} fill="var(--accent-soft)" />
+        <path d={`M40.5,0 Q15,34 45,${H} L41.5,${H} Q11.5,34 37,0 Z`} fill="var(--accent)" />
+      </Art>
+      <div className="absolute inset-y-0 right-0 flex w-[56%] flex-col items-center justify-center gap-[2.4cqw] pr-[5cqw]">
+        {logo && <Logo src={logo} className="h-[14cqw] max-w-[32cqw]" />}
+        <Brand {...props} tone="accent" />
+        {content.backNote && (
+          <p className="line-clamp-2 text-center text-[2.2cqw] leading-snug text-[#475569]">
+            {content.backNote}
+          </p>
+        )}
+      </div>
+    </>
+  );
+}
+
+const FACES: Record<
+  BusinessCardTemplate,
+  Record<BusinessCardSide, (props: BusinessCardViewProps) => ReactNode>
+> = {
+  arrow: { front: ArrowFront, back: ArrowBack },
+  wave: { front: WaveFront, back: WaveBack },
+};
+
 /**
- * Carte de visite au format 85 × 55 mm, recto ou verso. Mesures relatives à la largeur de la
- * carte (cqw) : même rendu à l'écran et à l'impression. Les champs vides n'apparaissent pas.
+ * Carte de visite au format 85 × 55 mm, recto ou verso. Formes en SVG et mesures relatives à
+ * la largeur (cqw) : même rendu à l'écran et à l'impression. Les champs vides n'apparaissent pas.
  */
 export function BusinessCardView(props: BusinessCardViewProps) {
   const accent = BADGE_PATTERNS.color.test(props.content.accentColor)
     ? props.content.accentColor
     : '#1d4ed8';
-  const style = { '--accent': accent, '--on-accent': readableTextOn(accent) } as CSSProperties;
+  const onAccent = readableTextOn(accent);
+  const style = {
+    '--accent': accent,
+    '--on-accent': onAccent,
+    // Nuance claire de la couleur principale (bandes, effet de profondeur).
+    '--accent-soft': `color-mix(in srgb, ${accent} 55%, #ffffff)`,
+    // Code QR : couleur principale si elle est assez foncée pour être lue, sinon encre.
+    '--qr': onAccent === '#ffffff' ? accent : '#0b1220',
+  } as CSSProperties;
+  const Face = (FACES[props.template] ?? FACES.arrow)[props.side];
   return (
     <div className={cn('@container w-full', props.className)}>
       <div
         style={style}
         className={cn(
           'relative aspect-[85/55] w-full overflow-hidden bg-white font-sans text-[#0b1220] select-none',
-          props.variant !== 'print' && 'rounded-[3cqw] shadow-[0_0_0_1px_rgb(15_23_42/0.08)]',
+          props.variant !== 'print' && 'rounded-[2.4cqw] shadow-[0_0_0_1px_rgb(15_23_42/0.08)]',
         )}
       >
-        {props.side === 'front' ? <Front {...props} /> : <Back {...props} />}
+        <Face {...props} />
         {props.watermark && (
           <div
             aria-hidden="true"

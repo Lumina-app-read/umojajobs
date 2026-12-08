@@ -546,7 +546,7 @@ export function BusinessCardEditor({ initial }: { initial: BusinessCardResponse 
               <div
                 role="radiogroup"
                 aria-label={t('fields.template')}
-                className="grid grid-cols-3 gap-2"
+                className="grid grid-cols-2 gap-2"
               >
                 {BUSINESS_CARD_TEMPLATES.map((template: BusinessCardTemplate) => {
                   const active = draft.templateKey === template;

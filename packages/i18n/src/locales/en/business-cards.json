@@ -99,9 +99,8 @@
       "noneHint": "No QR code on the back."
     },
     "templates": {
-      "classic": "Classic",
-      "modern": "Modern",
-      "minimal": "Minimal"
+      "arrow": "Arrow",
+      "wave": "Wave"
     },
     "errors": {
       "email": "Invalid email address.",

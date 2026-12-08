@@ -49,7 +49,7 @@ describe('carte de visite', () => {
     ).toBeNull();
   });
 
-  it.each(['classic', 'modern', 'minimal'] as const)(
+  it.each(['arrow', 'wave'] as const)(
     'modèle %s : recto avec identité et coordonnées',
     (template) => {
       render(
@@ -63,14 +63,14 @@ describe('carte de visite', () => {
 
   it('verso : code QR présent ou absent selon le choix', () => {
     const { container, unmount } = render(
-      <BusinessCardView side="back" template="classic" content={content()} labels={labels} />,
+      <BusinessCardView side="back" template="arrow" content={content()} labels={labels} />,
     );
     expect(container.querySelector('svg path')).not.toBeNull();
     unmount();
     const none = render(
       <BusinessCardView
         side="back"
-        template="classic"
+        template="arrow"
         content={{ ...content(), qr: 'none' }}
         labels={labels}
       />,

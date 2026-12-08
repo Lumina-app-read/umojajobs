@@ -6,9 +6,10 @@ import { type Locale } from './locales';
  */
 export const BUSINESS_CARD_MM = { width: 85, height: 55 } as const;
 
-export const BUSINESS_CARD_TEMPLATES = ['classic', 'modern', 'minimal'] as const;
+/** Flèche : panneau blanc à pointe ; Vague : courbes de la couleur et de sa nuance claire. */
+export const BUSINESS_CARD_TEMPLATES = ['arrow', 'wave'] as const;
 export type BusinessCardTemplate = (typeof BUSINESS_CARD_TEMPLATES)[number];
-export const DEFAULT_BUSINESS_CARD_TEMPLATE: BusinessCardTemplate = 'classic';
+export const DEFAULT_BUSINESS_CARD_TEMPLATE: BusinessCardTemplate = 'arrow';
 
 /** Contenu du code QR du verso : fiche contact (vCard), adresse du site, ou aucun. */
 export const BUSINESS_CARD_QR = ['vcard', 'website', 'none'] as const;

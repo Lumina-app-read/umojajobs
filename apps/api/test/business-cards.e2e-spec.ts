@@ -51,7 +51,7 @@ describe('Cartes de visite (intégration)', () => {
   it('crée, enregistre avec contrôles et version, puis liste la carte', async () => {
     const api = await member();
     const card = (await api.post(BASE, { title: 'Carte Awa' })).body as BusinessCardResponse;
-    expect(card).toMatchObject({ templateKey: 'classic', version: 1, logo: null });
+    expect(card).toMatchObject({ templateKey: 'arrow', version: 1, logo: null });
     expect(card.content).toEqual(emptyBusinessCardContent());
 
     const content = emptyBusinessCardContent();
@@ -66,7 +66,7 @@ describe('Cartes de visite (intégration)', () => {
     };
     content.qr = 'website';
     const saved = (
-      await api.patch(`${BASE}/${card.id}`, { version: 1, templateKey: 'modern', content })
+      await api.patch(`${BASE}/${card.id}`, { version: 1, templateKey: 'wave', content })
     ).body as BusinessCardResponse;
     expect(saved).toMatchObject({ version: 2, personName: 'Awa Diallo', content });
 

@@ -58,7 +58,16 @@ function qrPath(text: string): { size: number; path: string } {
 }
 
 /** Code QR en SVG (marge de 2 modules), net à toutes les tailles et à l'impression. */
-export function QrCode({ value, className }: { value: string; className?: string }) {
+export function QrCode({
+  value,
+  className,
+  color = '#0b1220',
+}: {
+  value: string;
+  className?: string;
+  /** Couleur des modules (foncée, sur fond blanc, pour rester lisible). */
+  color?: string;
+}) {
   const { size, path } = qrPath(value);
   return (
     <svg
@@ -68,7 +77,7 @@ export function QrCode({ value, className }: { value: string; className?: string
       aria-hidden="true"
     >
       <rect x="-2" y="-2" width={size + 4} height={size + 4} fill="#ffffff" />
-      <path d={path} fill="#0b1220" />
+      <path d={path} fill={color} />
     </svg>
   );
 }

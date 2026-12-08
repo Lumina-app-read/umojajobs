@@ -99,9 +99,8 @@
       "noneHint": "Pas de code QR au verso."
     },
     "templates": {
-      "classic": "Classique",
-      "modern": "Moderne",
-      "minimal": "Épuré"
+      "arrow": "Flèche",
+      "wave": "Vague"
     },
     "errors": {
       "email": "Adresse email invalide.",
