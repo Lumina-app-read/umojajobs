@@ -27,7 +27,7 @@ describe('RBAC', () => {
 describe('computeMfaState', () => {
   it.each([
     [['user'], false, false, 'not_required'],
-    [['user', 'moderator'], false, false, 'not_required'],
+    [['user', 'moderator'], false, false, 'enrollment_required'],
     [['user', 'admin'], false, false, 'enrollment_required'],
     [['user', 'super_admin'], false, false, 'enrollment_required'],
     [['user', 'admin'], true, false, 'verification_required'],

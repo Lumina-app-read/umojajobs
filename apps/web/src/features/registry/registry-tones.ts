@@ -7,6 +7,7 @@ export const ORDER_TONE: Record<CreditOrderStatus, BadgeTone> = {
   failed: 'danger',
   abandoned: 'neutral',
   anomaly: 'danger',
+  refunded: 'danger',
 };
 
 export const COMMISSION_TONE: Record<CommissionStatus, BadgeTone> = {

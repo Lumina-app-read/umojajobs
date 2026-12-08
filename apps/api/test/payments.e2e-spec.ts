@@ -12,13 +12,14 @@ import {
 } from '@opportinities/shared';
 import type Redis from 'ioredis';
 import request from 'supertest';
-import { totp } from '../src/auth/totp/totp';
+import { CreditPurchasesService } from '../src/payments/credit-purchases.service';
 import { PaymentReconciliationService } from '../src/payments/payment-reconciliation.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { REDIS_CLIENT } from '../src/redis/redis.module';
 import { createTestApp } from './create-test-app';
 import { ApiClient, registrationPayload, STRONG_PASSWORD, uniqueEmail } from './support/api-client';
 import { extractToken, waitForEmail } from './support/mailpit';
+import { enrollTotp } from './support/mfa';
 
 const SECRET = 'whsec_test_secret';
 const DAY = 86_400_000;
@@ -114,12 +115,7 @@ describe('Recharges de crédits Chariow (intégration)', () => {
     if (role) {
       const found = await prisma.role.findUniqueOrThrow({ where: { code: role } });
       await prisma.userRole.create({ data: { userId: user.id, roleId: found.id } });
-      if (role === 'super_admin') {
-        const { secret } = (await api.post('/api/v1/auth/mfa/totp/setup')).body as {
-          secret: string;
-        };
-        await api.post('/api/v1/auth/mfa/totp/enable', { code: totp(secret) });
-      }
+      await enrollTotp(api);
     }
     await api.post('/api/v1/auth/me/contributor-terms', { version: CONTRIBUTOR_TERMS_VERSION });
     return { userId: user.id, api };
@@ -243,9 +239,30 @@ describe('Recharges de crédits Chariow (intégration)', () => {
     const lots = await prisma.creditLot.findMany({ where: { accountId: account.id } });
     expect(lots).toHaveLength(1);
     expect(lots[0]?.commissionable).toBe(true);
-    expect(await prisma.paymentEvent.count({ where: { saleId } })).toBe(4);
+    // La Pulse falsifiée n'est pas enregistrée (aucun stockage sans signature valide).
+    expect(await prisma.paymentEvent.count({ where: { saleId } })).toBe(3);
     const totals = await prisma.ledgerEntry.aggregate({ _sum: { debit: true, credit: true } });
     expect(totals._sum.debit?.toFixed(6)).toBe(totals._sum.credit?.toFixed(6));
+
+    // Remboursement constaté plus tard chez Chariow : crédits restants retirés, une seule fois.
+    (sales.get(saleId) as FakeSale).is_access_revoked = true;
+    const purchases = app.get(CreditPurchasesService);
+    expect(await purchases.checkRevocation(saleId)).toBe(true);
+    expect(await purchases.checkRevocation(saleId)).toBe(false);
+    const refunded = await prisma.creditAccount.findUniqueOrThrow({
+      where: { userId: buyer.userId },
+    });
+    expect(refunded.balance).toBe(0);
+    expect(
+      (await prisma.creditOrder.findFirstOrThrow({ where: { reference: order.reference } })).status,
+    ).toBe('refunded');
+    expect(
+      await prisma.notification.count({
+        where: { userId: buyer.userId, type: 'credits_refunded' },
+      }),
+    ).toBe(1);
+    const after = await prisma.ledgerEntry.aggregate({ _sum: { debit: true, credit: true } });
+    expect(after._sum.debit?.toFixed(6)).toBe(after._sum.credit?.toFixed(6));
   });
 
   it('crédite dès que la page de retour consulte la commande, sans attendre la Pulse', async () => {

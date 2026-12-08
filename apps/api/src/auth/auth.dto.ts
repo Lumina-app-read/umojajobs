@@ -215,6 +215,15 @@ export class AcceptTermsDto implements AcceptContributorTermsRequest {
   version!: string;
 }
 
+/** Démarrage de l'inscription TOTP : le mot de passe est redemandé (une session seule ne suffit pas). */
+export class TotpSetupRequestDto {
+  @ApiProperty()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(PASSWORD_MAX_LENGTH)
+  currentPassword!: string;
+}
+
 export class TotpCodeDto implements TotpCodeRequest {
   @ApiProperty({ example: '123456' })
   @IsString()

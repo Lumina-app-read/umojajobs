@@ -38,6 +38,10 @@ type Tx = Prisma.TransactionClient;
 const CHARIOW_RECEIVABLE = { code: 'chariow_receivable', type: 'asset' as const };
 const CHARIOW_WALLET = { code: 'chariow_wallet', type: 'asset' as const };
 const PAYMENT_FEES = { code: 'payment_processing_fees', type: 'expense' as const };
+/** Montants remboursés par Chariow à l'acheteur, à régulariser avec le prestataire. */
+const CHARIOW_REFUNDS = { code: 'chariow_refunds', type: 'liability' as const };
+/** Part d'une recharge remboursée déjà consommée : perte pour la plateforme. */
+const REFUND_LOSSES = { code: 'payment_refund_losses', type: 'expense' as const };
 const PAID_STATUSES = new Set(['completed', 'settled']);
 /** Identifiant de vente Chariow : « SALE… » en production, « sal_… » dans la documentation. */
 const SALE_ID = /^[A-Za-z0-9_-]{6,100}$/;
@@ -280,6 +284,12 @@ export class CreditPurchasesService {
     headers: { signature?: string; deliveryId?: string; event?: string },
   ): Promise<boolean> {
     const signatureValid = this.chariow.verifySignature(rawBody, headers.signature);
+    // Requête non signée : rien n'est enregistré. Sinon, n'importe qui pourrait remplir la table
+    // des événements de paiement, qui ne peut pas être purgée (déclencheur anti-suppression).
+    if (!signatureValid) {
+      this.logger.warn('Pulse Chariow refusée : signature absente ou invalide');
+      return false;
+    }
     let payload: Prisma.InputJsonValue = {};
     try {
       payload = JSON.parse(rawBody.toString('utf8')) as Prisma.InputJsonValue;
@@ -298,10 +308,9 @@ export class CreditPurchasesService {
           signatureValid,
           payload,
           saleId,
-          ...(signatureValid ? {} : { error: 'Signature invalide', processedAt: new Date() }),
         },
       });
-      if (signatureValid) setImmediate(() => void this.processEvent(event.id));
+      setImmediate(() => void this.processEvent(event.id));
     } catch (error) {
       // Même livraison reçue à nouveau (nouvelle tentative de Chariow) : déjà enregistrée.
       if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) {
@@ -344,8 +353,10 @@ export class CreditPurchasesService {
     if (!order) throw new Error(`Vente ${saleId} sans commande correspondante`);
     if (order.status === 'paid') {
       await this.syncSettlement(saleId);
+      await this.checkRevocation(saleId);
       return;
     }
+    if (order.status === 'refunded') return;
     const sale = await this.chariow.sale(saleId);
     if (!PAID_STATUSES.has(sale.status)) {
       if (sale.status === 'failed' || sale.status === 'abandoned') {
@@ -516,6 +527,190 @@ export class CreditPurchasesService {
       } else if (doneAt) {
         this.logger.warn(`Règlement ${saleId} : montant net absent ou incohérent, à vérifier`);
       }
+    });
+  }
+
+  // --- Remboursements ---------------------------------------------------------------------------
+
+  /**
+   * Relit une vente déjà créditée. Si Chariow a révoqué l'accès (remboursement, contestation), la
+   * révocation est appliquée une seule fois. Seul le champ documenté `is_access_revoked` fait foi.
+   */
+  async checkRevocation(saleId: string): Promise<boolean> {
+    const payment = await this.prisma.payment.findFirst({
+      where: { provider: 'chariow', providerSaleId: saleId },
+      select: { id: true, revokedAt: true },
+    });
+    if (!payment || payment.revokedAt) return false;
+    const sale = await this.chariow.sale(saleId);
+    await this.prisma.payment.update({
+      where: { id: payment.id },
+      data: { revocationCheckedAt: new Date(), saleStatus: sale.status },
+    });
+    if (!sale.is_access_revoked) return false;
+    await this.revokePayment(payment.id, saleId);
+    return true;
+  }
+
+  /**
+   * Remboursement constaté, dans une seule transaction :
+   * 1. commande « remboursée », crédits restants du lot retirés (mouvement d'ajustement) ;
+   * 2. commissions non versées issues de ces crédits annulées par écriture compensatoire ;
+   *    celles déjà engagées dans un retrait sont signalées pour revue manuelle ;
+   * 3. perte comptabilisée, alerte à l'acheteur et au journal de sécurité.
+   */
+  private async revokePayment(paymentId: string, saleId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const moved = await tx.payment.updateMany({
+        where: { id: paymentId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      if (moved.count === 0) return; // déjà appliqué par une autre exécution
+      const payment = await tx.payment.findUniqueOrThrow({
+        where: { id: paymentId },
+        include: { order: true, lot: { select: { id: true, accountId: true } } },
+      });
+      const order = payment.order;
+      await tx.creditOrder.update({
+        where: { id: order.id },
+        data: { status: 'refunded', failureReason: 'Accès révoqué par Chariow (remboursement)' },
+      });
+
+      // 1. Crédits encore inutilisés : retirés du solde.
+      let removed = 0;
+      let removedValue = new Prisma.Decimal(0);
+      if (payment.lot) {
+        const accounts = await tx.$queryRaw<{ id: string; balance: number }[]>`
+          SELECT "id", "balance" FROM "credit_accounts" WHERE "id" = ${payment.lot.accountId}::uuid FOR UPDATE`;
+        const lots = await tx.$queryRaw<{ credits_remaining: number }[]>`
+          SELECT "credits_remaining" FROM "credit_lots" WHERE "id" = ${payment.lot.id}::uuid FOR UPDATE`;
+        const account = accounts[0];
+        removed = Math.min(lots[0]?.credits_remaining ?? 0, account?.balance ?? 0);
+        if (account && removed > 0) {
+          removedValue = order.creditUnitValueUsd.mul(removed);
+          const balance = account.balance - removed;
+          const movement = await tx.creditMovement.create({
+            data: {
+              accountId: account.id,
+              type: 'adjust',
+              quantity: -removed,
+              balanceAfter: balance,
+              idempotencyKey: `refund-revocation:${saleId}`,
+              referenceType: 'payment',
+              referenceId: payment.id,
+              reason: 'Recharge remboursée par Chariow : crédits restants retirés',
+            },
+          });
+          await tx.creditLot.update({
+            where: { id: payment.lot.id },
+            data: { creditsRemaining: { decrement: removed } },
+          });
+          await tx.creditLotAllocation.create({
+            data: {
+              movementId: movement.id,
+              lotId: payment.lot.id,
+              credits: removed,
+              valueUsd: removedValue,
+            },
+          });
+          await tx.creditAccount.update({ where: { id: account.id }, data: { balance } });
+        }
+      }
+
+      // 2. Commissions alimentées par ces crédits.
+      const commissions = await tx.commission.findMany({
+        where: {
+          status: { in: ['pending', 'available'] },
+          unlock: { movement: { allocations: { some: { lot: { paymentId } } } } },
+        },
+        select: {
+          id: true,
+          status: true,
+          amountUsd: true,
+          contributorId: true,
+          withdrawalAllocations: { where: { releasedAt: null }, select: { id: true } },
+        },
+      });
+      const reversed: string[] = [];
+      const toReview: string[] = [];
+      for (const commission of commissions) {
+        if (commission.withdrawalAllocations.length > 0) {
+          toReview.push(commission.id);
+          continue;
+        }
+        const updated = await tx.commission.updateMany({
+          where: { id: commission.id, status: commission.status },
+          data: { status: 'reversed' },
+        });
+        if (updated.count === 0) continue;
+        await tx.commissionEvent.create({
+          data: {
+            commissionId: commission.id,
+            fromStatus: commission.status,
+            toStatus: 'reversed',
+          },
+        });
+        await this.ledger.post(tx, {
+          type: 'commission_reversal',
+          idempotencyKey: `commission-reversal:${commission.id}`,
+          referenceType: 'commission',
+          referenceId: commission.id,
+          reason: `Recharge ${order.reference} remboursée`,
+          lines: [
+            {
+              account: {
+                code: `contributor_${commission.status}:${commission.contributorId}`,
+                type: 'liability',
+                ownerUserId: commission.contributorId,
+              },
+              debit: commission.amountUsd,
+            },
+            {
+              account: { code: 'contributor_commissions', type: 'expense' },
+              credit: commission.amountUsd,
+            },
+          ],
+        });
+        reversed.push(commission.id);
+      }
+
+      // 3. Perte : le prix encaissé est dû au prestataire ; seuls les crédits retirés la compensent.
+      const loss = order.priceUsd.sub(removedValue);
+      await this.ledger.post(tx, {
+        type: 'credit_purchase_refund',
+        idempotencyKey: `purchase-refund:${saleId}`,
+        referenceType: 'credit_order',
+        referenceId: order.id,
+        reason: `Remboursement Chariow de ${order.reference}, ${removed} crédits retirés`,
+        lines: [
+          ...(removedValue.gt(0)
+            ? [{ account: LEDGER_ACCOUNTS.customerCredits, debit: removedValue }]
+            : []),
+          ...(loss.gt(0) ? [{ account: REFUND_LOSSES, debit: loss }] : []),
+          { account: CHARIOW_REFUNDS, credit: order.priceUsd },
+        ],
+      });
+      await this.securityEvents.record(
+        {
+          type: 'credits_refunded',
+          userId: order.userId,
+          metadata: {
+            orderId: order.id,
+            saleId,
+            creditsRemoved: removed,
+            reversedCommissions: reversed,
+            commissionsToReview: toReview,
+          },
+        },
+        tx,
+      );
+      await notify(tx, {
+        userId: order.userId,
+        type: 'credits_refunded',
+        data: { credits: order.credits },
+        link: '/dashboard/credits',
+        key: order.id,
+      });
     });
   }
 

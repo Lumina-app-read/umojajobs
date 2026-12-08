@@ -46,6 +46,19 @@ export class ChromiumPdfRenderer implements PdfRenderer, OnModuleDestroy {
       const context = await browser.createBrowserContext();
       try {
         const page = await context.newPage();
+        // Seule l'application web (origine de la page d'impression) est joignable : une adresse
+        // glissée dans un contenu ne peut pas faire appeler l'API, la base, Redis ou le stockage
+        // par Chromium depuis le réseau interne.
+        const allowedOrigin = new URL(url).origin;
+        await page.setRequestInterception(true);
+        page.on('request', (request) => {
+          const target = request.url();
+          const allowed =
+            target.startsWith('data:') ||
+            target.startsWith('blob:') ||
+            (URL.canParse(target) && new URL(target).origin === allowedOrigin);
+          void (allowed ? request.continue() : request.abort('blockedbyclient'));
+        });
         await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
         const response = await page.goto(url, {
           waitUntil: 'networkidle0',

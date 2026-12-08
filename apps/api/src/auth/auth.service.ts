@@ -338,7 +338,13 @@ export class AuthService {
           where: { id: userId },
           data: { failedLoginCount: 0, lockedUntil },
         });
-        await this.sessions.revokeAll(userId, 'account_locked', undefined, tx);
+        // Échecs de mot de passe à la connexion : n'importe qui peut les provoquer avec la seule
+        // adresse email. Les sessions ouvertes du titulaire sont donc conservées (sinon, un tiers
+        // déconnecterait n'importe quel compte en boucle). Les échecs commis depuis une session
+        // (code TOTP, mot de passe actuel) la ferment, ainsi que toutes les autres.
+        if (reason !== 'bad_password') {
+          await this.sessions.revokeAll(userId, 'account_locked', undefined, tx);
+        }
         await this.securityEvents.record(
           {
             type: 'account_locked',
@@ -350,6 +356,21 @@ export class AuthService {
         );
       });
       throw this.loginThrottle.lockedException(this.loginThrottle.lockoutMs);
+    }
+  }
+
+  /**
+   * Nouvelle vérification du mot de passe avant une opération sensible (second facteur, retraits) :
+   * une session volée ne suffit pas. Chaque échec compte pour le verrouillage du compte.
+   */
+  async confirmPassword(auth: AuthContext, password: string, client: ClientInfo): Promise<void> {
+    const { passwordHash } = await this.prisma.user.findUniqueOrThrow({
+      where: { id: auth.user.id },
+      select: { passwordHash: true },
+    });
+    if (!(await this.passwords.verify(passwordHash, password))) {
+      await this.registerFailure(auth.user.id, client, 'bad_current_password');
+      throw new BadRequestException({ code: ERROR_CODES.INVALID_CREDENTIALS });
     }
   }
 

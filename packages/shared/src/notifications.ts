@@ -11,6 +11,9 @@ export const NOTIFICATION_TYPES = [
   'credits_purchased',
   'withdrawal_updated',
   'account_suspended',
+  'mfa_enabled',
+  'withdrawal_method_added',
+  'credits_refunded',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

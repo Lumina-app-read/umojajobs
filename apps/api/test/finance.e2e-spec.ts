@@ -61,7 +61,9 @@ describe('Finances : paramètres, crédits et grand livre (intégration)', () =>
     if (role) {
       const found = await prisma.role.findUniqueOrThrow({ where: { code: role } });
       await prisma.userRole.create({ data: { userId: user.id, roleId: found.id } });
-      const { secret } = (await api.post('/api/v1/auth/mfa/totp/setup')).body as {
+      const { secret } = (
+        await api.post('/api/v1/auth/mfa/totp/setup', { currentPassword: STRONG_PASSWORD })
+      ).body as {
         secret: string;
       };
       expect((await api.post('/api/v1/auth/mfa/totp/enable', { code: totp(secret) })).status).toBe(

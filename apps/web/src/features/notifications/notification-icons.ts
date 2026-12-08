@@ -2,12 +2,14 @@ import { type NotificationType } from '@opportinities/shared';
 import {
   Ban,
   BadgeCheck,
+  CircleDollarSign,
   Coins,
   HandCoins,
   type LucideIcon,
   MessageSquareWarning,
   PauseCircle,
   Send,
+  ShieldCheck,
   Unlock,
   Wallet,
   XCircle,
@@ -25,4 +27,7 @@ export const NOTIFICATION_ICONS: Record<NotificationType, LucideIcon> = {
   credits_purchased: Coins,
   withdrawal_updated: Wallet,
   account_suspended: Ban,
+  mfa_enabled: ShieldCheck,
+  withdrawal_method_added: Wallet,
+  credits_refunded: CircleDollarSign,
 };

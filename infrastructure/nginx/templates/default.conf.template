@@ -85,6 +85,17 @@ server {
     proxy_set_header X-Forwarded-Host $host;
     proxy_set_header X-Request-Id $request_id;
 
+    # Routes internes (données des pages d'impression) : appelées par le serveur web sur le réseau
+    # Docker (http://api:4000), jamais depuis Internet.
+    location ~ ^/api/v[0-9]+/internal/ {
+        return 404;
+    }
+
+    # Pages d'impression : ouvertes par le Chromium de l'API sur http://web:3000 uniquement.
+    location ~ ^/[a-z]{2}/print/ {
+        return 404;
+    }
+
     location /api/ {
         limit_req zone=umoja_api burst=40 nodelay;
         # Génération IA et export PDF : réponses pouvant dépasser la minute.

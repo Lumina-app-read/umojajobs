@@ -18,6 +18,7 @@ import { REDIS_CLIENT } from '../src/redis/redis.module';
 import { createTestApp } from './create-test-app';
 import { ApiClient, registrationPayload, STRONG_PASSWORD, uniqueEmail } from './support/api-client';
 import { extractToken, waitForEmail } from './support/mailpit';
+import { enrollTotp } from './support/mfa';
 
 const day = (days: number): string =>
   new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
@@ -42,6 +43,7 @@ describe('Consultation publique des offres (intégration)', () => {
       await prisma.userRole.create({ data: { userId: user.id, roleId: found.id } });
     }
     api.adoptCsrfToken(await api.post('/api/v1/auth/login', { email, password: STRONG_PASSWORD }));
+    if (role) await enrollTotp(api);
     await api.post('/api/v1/auth/me/contributor-terms', { version: CONTRIBUTOR_TERMS_VERSION });
     return api;
   }

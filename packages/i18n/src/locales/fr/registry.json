@@ -38,7 +38,8 @@
       "paid": "Payée",
       "failed": "Échouée",
       "abandoned": "Abandonnée",
-      "anomaly": "Anomalie"
+      "anomaly": "Anomalie",
+      "refunded": "Remboursée"
     }
   },
   "unlocks": {

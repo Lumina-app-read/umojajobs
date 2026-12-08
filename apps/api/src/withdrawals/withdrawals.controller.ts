@@ -14,6 +14,7 @@ import { ApiOkResponse, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestj
 import { Throttle } from '@nestjs/throttler';
 import {
   type AdminWithdrawalResponse,
+  PASSWORD_MAX_LENGTH,
   PERMISSIONS,
   WITHDRAWAL_ACTIONS,
   WITHDRAWAL_LIMITS,
@@ -65,6 +66,11 @@ class WithdrawalMethodInputDto implements WithdrawalMethodInput {
   @IsString()
   @Length(6, WITHDRAWAL_LIMITS.accountMax)
   accountNumber!: string;
+
+  @ApiProperty({ description: 'Mot de passe du compte (nouvelle vérification).' })
+  @IsString()
+  @Length(1, PASSWORD_MAX_LENGTH)
+  currentPassword!: string;
 }
 
 class WithdrawalRequestInputDto implements WithdrawalRequestInput {
@@ -77,6 +83,11 @@ class WithdrawalRequestInputDto implements WithdrawalRequestInput {
   @IsString()
   @Matches(/^\d{1,12}(\.\d{1,2})?$/)
   amountUsd!: string;
+
+  @ApiProperty({ description: 'Mot de passe du compte (nouvelle vérification).' })
+  @IsString()
+  @Length(1, PASSWORD_MAX_LENGTH)
+  currentPassword!: string;
 }
 
 class WithdrawalDecisionDto implements WithdrawalDecisionInput {
@@ -135,8 +146,9 @@ export class MyWithdrawalsController {
   addMethod(
     @CurrentAuth() auth: AuthContext,
     @Body() body: WithdrawalMethodInputDto,
+    @Req() req: AppRequest,
   ): Promise<WithdrawalMethodResponse> {
-    return this.withdrawals.addMethod(auth, body);
+    return this.withdrawals.addMethod(auth, body, getClientInfo(req));
   }
 
   @Delete('withdrawal-methods/:id')

@@ -511,6 +511,7 @@
     "saveMethod": "Save",
     "cancel": "Cancel",
     "methodAdded": "Withdrawal method added",
+    "methodPending": "usable from {date}",
     "historyTitle": "History",
     "noHistory": "No withdrawal requests yet",
     "reference": "Reference: {reference}",
@@ -600,6 +601,7 @@
       "failed": "The payment did not go through. Nothing was charged to your credits; you can try again.",
       "abandoned": "The payment was abandoned. You can try again whenever you like.",
       "anomaly": "The payment is being checked by our team. You will be informed shortly.",
+      "refunded": "This payment was refunded: the corresponding credits have been removed from your balance.",
       "unknown": "This payment cannot be checked right now. Reload the page in a moment."
     },
     "historyTitle": "History",

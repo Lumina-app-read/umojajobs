@@ -3,6 +3,9 @@
 Ce guide met CM-Services en ligne sur un serveur Linux (VPS) avec Docker. Une seule commande
 démarre toute la pile ; seul Nginx est exposé à Internet.
 
+> Pas à pas complet pour un VPS Contabo (préparation du serveur, sécurité, stockage, sauvegardes,
+> dépannage) : [PROCEDURE_DEPLOIEMENT_CONTABO.md](PROCEDURE_DEPLOIEMENT_CONTABO.md).
+
 ## Architecture
 
 ```
@@ -112,6 +115,18 @@ sans redémarrage.
 
 ## Points importants
 
+- **Deux rôles PostgreSQL** (audit de sécurité du 8 décembre 2026) : `POSTGRES_USER` possède les
+  tables et ne sert qu'aux migrations, au seed et aux scripts ; l'API se connecte avec
+  `APP_DB_USER`, qui ne peut que lire et écrire des lignes (ni `TRUNCATE`, ni modification du
+  schéma, ni désactivation des déclencheurs qui protègent journaux et registres financiers). Le
+  service `migrate` crée ou met à jour ce rôle à chaque déploiement
+  (`apps/api/scripts/provision-app-role.ts`). Avant la première mise à jour qui l'introduit,
+  ajouter `APP_DB_USER` et `APP_DB_PASSWORD` (`openssl rand -hex 32`) à `.env.production`.
+- **Routes internes** : Nginx répond 404 sur `/api/v1/internal/*` et `/<langue>/print/*`, appelées
+  seulement par le réseau Docker (`http://api:4000`, `http://web:3000`).
+- **Retraits** : un nouveau moyen de retrait ne sert qu'après `WITHDRAWAL_METHOD_COOLDOWN_HOURS`
+  (72 h par défaut) ; le mot de passe est redemandé pour l'ajouter et pour chaque demande.
+
 - **SITE_URL est figée dans l'image web** (robots.txt, plan du site, adresses canoniques) :
   reconstruire l'image après un changement de domaine.
 - **Adresse des visiteurs** : Nginx remplace `X-Forwarded-For` par l'adresse du visiteur ; l'API
@@ -119,7 +134,8 @@ sans redémarrage.
   adresse, et leurs lectures publiques mises en cache portent `INTERNAL_API_TOKEN` pour ne pas
   épuiser la limite commune. Ne pas placer de CDN devant Nginx sans adapter ces réglages.
 - **Chromium** tourne sans bac à sable (`CHROMIUM_NO_SANDBOX=true`, impossible autrement dans
-  un conteneur) et n'ouvre que la page d'impression interne de l'application.
+  un conteneur) et n'ouvre que la page d'impression interne de l'application : toute requête vers
+  une autre origine est bloquée (`apps/api/src/studio/pdf-renderer.ts`).
 - **Swagger** est désactivé en production.
 - **Taille des images** (mesurée) : web 0,4 Go, API 2,2 Go (Chromium et polices Noto pour
   l'export PDF), migrations 3,2 Go (outillage complet, utilisée seulement au déploiement).

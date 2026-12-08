@@ -78,7 +78,9 @@ describe('Rôles, permissions et double authentification (intégration)', () => 
     expect((me.body as { mfaState: string }).mfaState).toBe('enrollment_required');
 
     // 2. Inscription : secret chiffré en base, jamais en clair.
-    const setup = await api.post('/api/v1/auth/mfa/totp/setup');
+    const setup = await api.post('/api/v1/auth/mfa/totp/setup', {
+      currentPassword: STRONG_PASSWORD,
+    });
     expect(setup.status).toBe(200);
     const { secret, otpauthUri } = setup.body as { secret: string; otpauthUri: string };
     expect(otpauthUri).toContain(`secret=${secret}`);
@@ -155,7 +157,9 @@ describe('Rôles, permissions et double authentification (intégration)', () => 
   it('verrouille le compte et révoque ses sessions après 5 codes TOTP erronés', async () => {
     const { userId, api } = await loggedInUser();
     await grantRole(userId, 'admin');
-    const { secret } = (await api.post('/api/v1/auth/mfa/totp/setup')).body as { secret: string };
+    const { secret } = (
+      await api.post('/api/v1/auth/mfa/totp/setup', { currentPassword: STRONG_PASSWORD })
+    ).body as { secret: string };
     await api.post('/api/v1/auth/mfa/totp/enable', { code: totp(secret) });
 
     const other = await new ApiClient(app).init();

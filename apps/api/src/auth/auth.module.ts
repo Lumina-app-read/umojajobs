@@ -19,6 +19,6 @@ import { VerificationTokensService } from './verification-tokens.service';
     VerificationTokensService,
     LoginThrottleService,
   ],
-  exports: [SessionsService, PasswordService],
+  exports: [SessionsService, PasswordService, AuthService],
 })
 export class AuthModule {}

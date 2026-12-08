@@ -439,7 +439,9 @@ describe('Career Studio : génération IA payée en crédits (intégration)', ()
     const { api: admin, userId } = await member();
     const role = await prisma.role.findUniqueOrThrow({ where: { code: 'super_admin' } });
     await prisma.userRole.create({ data: { userId, roleId: role.id } });
-    const { secret } = (await admin.post('/api/v1/auth/mfa/totp/setup')).body as { secret: string };
+    const { secret } = (
+      await admin.post('/api/v1/auth/mfa/totp/setup', { currentPassword: STRONG_PASSWORD })
+    ).body as { secret: string };
     await admin.post('/api/v1/auth/mfa/totp/enable', { code: totp(secret) });
 
     const response = await admin.get('/api/v1/admin/studio/ai-usage?days=1');

@@ -64,6 +64,18 @@
     "account_suspended": {
       "title": "Compte suspendu",
       "body": "Votre compte CM-Services a été suspendu. Pour toute question, contactez notre support."
+    },
+    "mfa_enabled": {
+      "title": "Double authentification activée",
+      "body": "La double authentification vient d'être activée sur votre compte CM-Services. Si vous n'êtes pas à l'origine de cette action, réinitialisez immédiatement votre mot de passe et contactez notre support."
+    },
+    "withdrawal_method_added": {
+      "title": "Nouveau moyen de retrait ajouté",
+      "body": "Un nouveau moyen de retrait vient d'être ajouté à votre compte. Par sécurité, il ne pourra servir qu'après un délai d'attente. Si vous n'êtes pas à l'origine de cet ajout, supprimez-le, changez votre mot de passe et contactez notre support."
+    },
+    "credits_refunded": {
+      "title": "Recharge remboursée",
+      "body": "Votre recharge de {credits} crédits a été remboursée par le prestataire de paiement : les crédits correspondants ont été retirés de votre solde."
     }
   }
 }

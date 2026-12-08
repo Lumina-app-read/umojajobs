@@ -64,6 +64,18 @@
     "account_suspended": {
       "title": "Account suspended",
       "body": "Your CM-Services account has been suspended. For any question, contact our support."
+    },
+    "mfa_enabled": {
+      "title": "Two-factor authentication enabled",
+      "body": "Two-factor authentication has just been enabled on your CM-Services account. If you did not do this, reset your password immediately and contact our support."
+    },
+    "withdrawal_method_added": {
+      "title": "New withdrawal method added",
+      "body": "A new withdrawal method has just been added to your account. For security, it can only be used after a waiting period. If you did not add it, remove it, change your password and contact our support."
+    },
+    "credits_refunded": {
+      "title": "Top-up refunded",
+      "body": "Your top-up of {credits} credits was refunded by the payment provider: the corresponding credits have been removed from your balance."
     }
   }
 }

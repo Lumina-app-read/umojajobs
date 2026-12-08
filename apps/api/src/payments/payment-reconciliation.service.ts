@@ -8,6 +8,10 @@ import { CreditPurchasesService } from './credit-purchases.service';
 const MINUTE = 60_000;
 const DAY = 86_400_000;
 const BATCH = 50;
+/** Durée de surveillance d'une recharge après paiement (remboursements et contestations). */
+const REFUND_WATCH_DAYS = 120;
+/** Ventes relues par passage : borne les appels à l'API Chariow. */
+const REFUND_BATCH = 20;
 
 /**
  * Tâches de fond des paiements (exécutées par le planificateur) :
@@ -31,7 +35,37 @@ export class PaymentReconciliationService {
     await this.reconcileOrders(now);
     await this.retryEvents(now);
     await this.syncSettlements(now);
+    await this.watchRefunds(now);
     await this.releaseCommissions(now);
+  }
+
+  /**
+   * Remboursements et contestations : les recharges des derniers mois sont relues tour à tour
+   * (la moins récemment vérifiée d'abord). Une révocation retire les crédits restants et annule
+   * les commissions non versées (CLAUDE.md §10 : « absence de remboursement ou fraude »).
+   */
+  private async watchRefunds(now: Date): Promise<void> {
+    const payments = await this.prisma.payment.findMany({
+      where: {
+        provider: 'chariow',
+        revokedAt: null,
+        createdAt: { gte: new Date(now.getTime() - REFUND_WATCH_DAYS * DAY) },
+        OR: [
+          { revocationCheckedAt: null },
+          { revocationCheckedAt: { lte: new Date(now.getTime() - 60 * MINUTE) } },
+        ],
+      },
+      orderBy: [{ revocationCheckedAt: { sort: 'asc', nulls: 'first' } }],
+      take: REFUND_BATCH,
+      select: { providerSaleId: true },
+    });
+    for (const payment of payments) {
+      await this.purchases
+        .checkRevocation(payment.providerSaleId)
+        .catch((error: Error) =>
+          this.logger.warn(`Remboursement ${payment.providerSaleId} : ${error.message}`),
+        );
+    }
   }
 
   private async reconcileOrders(now: Date): Promise<void> {
@@ -105,8 +139,14 @@ export class PaymentReconciliationService {
       where: {
         status: 'pending',
         createdAt: { lte: new Date(now.getTime() - holdDays.toNumber() * DAY) },
+        // Commissions financées par une recharge remboursée : jamais libérées.
+        unlock: {
+          movement: { allocations: { none: { lot: { payment: { revokedAt: { not: null } } } } } },
+        },
       },
-      take: BATCH,
+      // Les plus anciennes d'abord, puis par lots : une commission inéligible ne bloque pas les autres.
+      orderBy: { createdAt: 'asc' },
+      take: BATCH * 4,
       select: {
         id: true,
         amountUsd: true,
@@ -128,7 +168,9 @@ export class PaymentReconciliationService {
                     lot: {
                       select: {
                         commissionable: true,
-                        payment: { select: { settlementDoneAt: true, saleStatus: true } },
+                        payment: {
+                          select: { settlementDoneAt: true, saleStatus: true, revokedAt: true },
+                        },
                       },
                     },
                   },
@@ -154,7 +196,10 @@ export class PaymentReconciliationService {
       const settled =
         paidLots.length > 0 &&
         paidLots.every(
-          (lot) => lot.payment?.settlementDoneAt && lot.payment.saleStatus === 'settled',
+          (lot) =>
+            lot.payment?.settlementDoneAt &&
+            lot.payment.saleStatus === 'settled' &&
+            lot.payment.revokedAt === null,
         );
       if (!settled) continue;
 

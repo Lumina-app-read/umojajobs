@@ -347,6 +347,8 @@
       "credits_granted": "Credits granted",
       "candidate_terms_accepted": "Candidate rules accepted",
       "withdrawal_requested": "Withdrawal requested",
+      "withdrawal_method_added": "Withdrawal method added",
+      "credits_refunded": "Top-up refunded",
       "withdrawal_status_changed": "Withdrawal status changed",
       "credit_pack_changed": "Credit pack changed",
       "user_suspended": "Account suspended",

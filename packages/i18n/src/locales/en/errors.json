@@ -55,6 +55,7 @@
   "WITHDRAWAL_BELOW_MINIMUM": "The amount is below the withdrawal threshold.",
   "WITHDRAWAL_INSUFFICIENT_FUNDS": "The amount exceeds your available balance.",
   "WITHDRAWAL_ALREADY_OPEN": "A withdrawal request is already in progress.",
+  "WITHDRAWAL_METHOD_COOLDOWN": "For security, a new withdrawal method can only be used after a waiting period. Try again later or choose a method you added earlier.",
   "WITHDRAWAL_INVALID_TRANSITION": "This action is not possible in the request’s current state.",
   "WITHDRAWAL_DUAL_APPROVAL": "Above the threshold, the payout must be confirmed by an administrator other than the approver.",
   "WITHDRAWAL_SELF_REVIEW": "You cannot process your own withdrawal request.",

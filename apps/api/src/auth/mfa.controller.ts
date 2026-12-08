@@ -4,7 +4,13 @@ import { Throttle } from '@nestjs/throttler';
 import { type AppRequest, getClientInfo } from '../common/http/app-request';
 import { AllowPendingMfa, CurrentAuth } from '../security/decorators';
 import { type AuthContext } from './auth-context';
-import { MfaVerifyDto, RecoveryCodesDto, TotpCodeDto, TotpSetupDto } from './auth.dto';
+import {
+  MfaVerifyDto,
+  RecoveryCodesDto,
+  TotpCodeDto,
+  TotpSetupDto,
+  TotpSetupRequestDto,
+} from './auth.dto';
 import { MfaService } from './mfa.service';
 
 const MINUTE = 60_000;
@@ -19,8 +25,12 @@ export class MfaController {
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 5, ttl: 15 * MINUTE } })
   @ApiOkResponse({ type: TotpSetupDto })
-  setup(@CurrentAuth() auth: AuthContext, @Req() req: AppRequest): Promise<TotpSetupDto> {
-    return this.mfa.startSetup(auth, getClientInfo(req));
+  setup(
+    @CurrentAuth() auth: AuthContext,
+    @Body() dto: TotpSetupRequestDto,
+    @Req() req: AppRequest,
+  ): Promise<TotpSetupDto> {
+    return this.mfa.startSetup(auth, dto.currentPassword, getClientInfo(req));
   }
 
   @Post('totp/enable')

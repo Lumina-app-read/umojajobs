@@ -233,6 +233,16 @@ export class EnvironmentVariables {
   @Max(90)
   SESSION_TTL_DAYS = 30;
 
+  /**
+   * Délai de sécurité (heures) avant qu'un nouveau moyen de retrait puisse servir : le titulaire
+   * alerté a le temps de réagir si quelqu'un d'autre l'a ajouté. 0 désactive le délai.
+   */
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(720)
+  WITHDRAWAL_METHOD_COOLDOWN_HOURS = 72;
+
   @Type(() => Number)
   @IsInt()
   @Min(1)

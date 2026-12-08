@@ -25,6 +25,7 @@ import { createTestApp } from './create-test-app';
 import { ApiClient, registrationPayload, STRONG_PASSWORD, uniqueEmail } from './support/api-client';
 import { extractToken, waitForEmail } from './support/mailpit';
 import { givePaidCredits } from './support/paid-credits';
+import { enrollTotp } from './support/mfa';
 
 /** PDF d'une page, valide pour le rendu (texte en Helvetica, police standard). */
 function onePagePdf(): Buffer {
@@ -76,6 +77,7 @@ describe('Déverrouillages et commissions (intégration)', () => {
       await prisma.userRole.create({ data: { userId: user.id, roleId: found.id } });
     }
     api.adoptCsrfToken(await api.post('/api/v1/auth/login', { email, password: STRONG_PASSWORD }));
+    if (role) await enrollTotp(api);
     await api.post('/api/v1/auth/me/contributor-terms', { version: CONTRIBUTOR_TERMS_VERSION });
     return { userId: user.id, email, api };
   }

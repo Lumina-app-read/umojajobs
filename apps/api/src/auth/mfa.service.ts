@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SecurityEventsService } from '../security-events/security-events.service';
 import { type AuthContext } from './auth-context';
 import { type MfaVerifyDto, type RecoveryCodesDto, type TotpSetupDto } from './auth.dto';
+import { notify } from '../notifications/notify';
 import { AuthService } from './auth.service';
 import { base32Encode } from './totp/base32';
 import { generateTotpSecret, totpUri, verifyTotp } from './totp/totp';
@@ -35,10 +36,17 @@ export class MfaService {
   ) {}
 
   /** Démarre l'inscription : un secret provisoire est stocké chiffré jusqu'à la confirmation. */
-  async startSetup(auth: AuthContext, client: ClientInfo): Promise<TotpSetupDto> {
+  async startSetup(
+    auth: AuthContext,
+    currentPassword: string,
+    client: ClientInfo,
+  ): Promise<TotpSetupDto> {
     if (auth.user.totpEnabled) {
       throw new ConflictException({ code: ERROR_CODES.MFA_ALREADY_ENABLED });
     }
+    // Mot de passe redemandé : une session seule (volée, ou poste laissé ouvert) ne permet pas
+    // d'enregistrer le téléphone d'un tiers comme second facteur.
+    await this.auth.confirmPassword(auth, currentPassword, client);
     const secret = generateTotpSecret();
     await this.prisma.user.update({
       where: { id: auth.user.id },
@@ -95,6 +103,14 @@ export class MfaService {
         data: { mfaVerifiedAt: new Date() },
       });
       await this.securityEvents.record({ type: 'mfa_enabled', userId: auth.user.id, client }, tx);
+      // Alerte au titulaire (centre de notifications et email) : une activation inattendue signale
+      // un compte compromis.
+      await notify(tx, {
+        userId: auth.user.id,
+        type: 'mfa_enabled',
+        link: '/dashboard/settings',
+        key: `mfa:${auth.user.id}:${step}`,
+      });
     });
 
     return { recoveryCodes };

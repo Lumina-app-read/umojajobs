@@ -13,24 +13,50 @@ import {
   Building2,
   CreditCard,
   DollarSign,
+  Lock,
   Plus,
   Smartphone,
   UserRound,
   WalletCards,
   X,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { CountrySelect } from '@/components/forms/country-select';
 import { FormSelect } from '@/components/ui/form-controls';
-import { FormField } from '@/components/ui/form-field';
+import { FormField, PasswordField } from '@/components/ui/form-field';
 import { toast } from '@/components/ui/toast';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api/client';
 import { useFormErrors } from '@/lib/use-form-errors';
+
+/** Mot de passe redemandé par l'API pour toute opération sur les retraits. */
+function ConfirmPasswordField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const t = useTranslations('auth');
+  return (
+    <PasswordField
+      showLabel={t('password.show')}
+      hideLabel={t('password.hide')}
+      label={t('fields.currentPassword')}
+      name="currentPassword"
+      icon={Lock}
+      placeholder={t('placeholders.currentPassword')}
+      autoComplete="current-password"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      required
+    />
+  );
+}
 
 /** Ajout d'un moyen de retrait (Mobile Money ou virement) : coordonnées chiffrées par l'API. */
 export function AddMethodButton({
@@ -49,6 +75,7 @@ export function AddMethodButton({
   const [provider, setProvider] = useState('');
   const [holder, setHolder] = useState('');
   const [account, setAccount] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const mobile = type === 'mobile_money';
@@ -64,11 +91,13 @@ export function AddMethodButton({
         provider,
         accountHolder: holder,
         accountNumber: account,
+        currentPassword: password,
       });
       toast.success(t('methodAdded'));
       setOpen(false);
       setProvider('');
       setAccount('');
+      setPassword('');
       router.refresh();
     } catch (caught) {
       setError(fromApiError(caught).message);
@@ -134,6 +163,7 @@ export function AddMethodButton({
             onChange={(event) => setAccount(event.target.value)}
             required
           />
+          <ConfirmPasswordField value={password} onChange={setPassword} />
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button type="button" variant="secondary" icon={X} onClick={() => setOpen(false)}>
               {t('cancel')}
@@ -142,7 +172,7 @@ export function AddMethodButton({
               type="submit"
               icon={Plus}
               loading={busy}
-              disabled={!type || !provider.trim() || !holder.trim() || !account.trim()}
+              disabled={!type || !provider.trim() || !holder.trim() || !account.trim() || !password}
             >
               {t('saveMethod')}
             </Button>
@@ -164,10 +194,12 @@ export function RequestWithdrawalForm({
   minimumUsd: string | null;
 }) {
   const t = useTranslations('jobs.withdrawals');
+  const locale = useLocale();
   const router = useRouter();
   const { fromApiError } = useFormErrors();
   const [methodId, setMethodId] = useState<string | null>(methods[0]?.id ?? null);
   const [amount, setAmount] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -179,9 +211,11 @@ export function RequestWithdrawalForm({
       await api.post('/me/withdrawals', {
         methodId,
         amountUsd: amount.replace(',', '.').trim(),
+        currentPassword: password,
       });
       toast.success(t('requested'), t('requestedBody'));
       setAmount('');
+      setPassword('');
       router.refresh();
     } catch (caught) {
       setError(fromApiError(caught).message);
@@ -202,7 +236,15 @@ export function RequestWithdrawalForm({
           onChange={setMethodId}
           options={methods.map((method) => ({
             value: method.id,
-            label: `${method.provider} · ${method.maskedAccount}`,
+            label:
+              new Date(method.usableAt) > new Date()
+                ? `${method.provider} · ${method.maskedAccount} · ${t('methodPending', {
+                    date: new Date(method.usableAt).toLocaleString(locale, {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    }),
+                  })}`
+                : `${method.provider} · ${method.maskedAccount}`,
           }))}
         />
         <FormField
@@ -217,8 +259,14 @@ export function RequestWithdrawalForm({
           required
         />
       </div>
+      <ConfirmPasswordField value={password} onChange={setPassword} />
       <div>
-        <Button type="submit" icon={ArrowDownToLine} loading={busy} disabled={!methodId || !amount}>
+        <Button
+          type="submit"
+          icon={ArrowDownToLine}
+          loading={busy}
+          disabled={!methodId || !amount || !password}
+        >
           {t('request')}
         </Button>
       </div>

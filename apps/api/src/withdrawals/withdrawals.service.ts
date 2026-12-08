@@ -17,9 +17,12 @@ import {
   type WithdrawalResponse,
   type WithdrawalStatus,
 } from '@opportinities/shared';
+import { ConfigService } from '@nestjs/config';
 import { type AuthContext } from '../auth/auth-context';
+import { AuthService } from '../auth/auth.service';
 import { EncryptionService } from '../common/crypto/encryption.service';
 import { type ClientInfo } from '../common/http/app-request';
+import { type EnvironmentVariables } from '../config/env.validation';
 import { uuidv7 } from '../common/uuid-v7';
 import { sumUsd } from '../finance/finance-rules';
 import { FinancialSettingsService } from '../finance/financial-settings.service';
@@ -87,7 +90,15 @@ export class WithdrawalsService {
     private readonly ledger: LedgerService,
     private readonly encryption: EncryptionService,
     private readonly securityEvents: SecurityEventsService,
-  ) {}
+    private readonly auth: AuthService,
+    config: ConfigService<EnvironmentVariables, true>,
+  ) {
+    this.methodCooldownMs =
+      config.get('WITHDRAWAL_METHOD_COOLDOWN_HOURS', { infer: true }) * 60 * 60 * 1000;
+  }
+
+  /** Délai avant qu'un nouveau moyen de retrait puisse servir (ms). */
+  private readonly methodCooldownMs: number;
 
   // --- Moyens de retrait --------------------------------------------------------------------
 
@@ -96,13 +107,15 @@ export class WithdrawalsService {
       where: { userId, archivedAt: null },
       orderBy: { createdAt: 'desc' },
     });
-    return rows.map(toMethod);
+    return rows.map((row) => toMethod(row, this.methodCooldownMs));
   }
 
   async addMethod(
     auth: AuthContext,
     input: WithdrawalMethodInput,
+    client: ClientInfo,
   ): Promise<WithdrawalMethodResponse> {
+    await this.auth.confirmPassword(auth, input.currentPassword, client);
     const country = input.countryIso2.toUpperCase();
     const account = input.accountNumber.replace(/[\s.-]/g, '');
     if (!isAfricanCountryIso2(country)) throw validation('countryIso2', 'isIn');
@@ -116,17 +129,36 @@ export class WithdrawalsService {
       accountHolder: input.accountHolder.trim(),
       accountNumber: account,
     };
-    const row = await this.prisma.withdrawalMethod.create({
-      data: {
+    const row = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.withdrawalMethod.create({
+        data: {
+          userId: auth.user.id,
+          type: input.type,
+          countryIso2: country,
+          provider: input.provider.trim(),
+          maskedAccount: `••• ${account.slice(-4)}`,
+          detailsEncrypted: this.encryption.encrypt(JSON.stringify(details)),
+        },
+      });
+      await this.securityEvents.record(
+        {
+          type: 'withdrawal_method_added',
+          userId: auth.user.id,
+          client,
+          metadata: { methodId: created.id, type: created.type, country },
+        },
+        tx,
+      );
+      // Alerte au titulaire (notification et email) : un ajout inattendu signale un compte compromis.
+      await notify(tx, {
         userId: auth.user.id,
-        type: input.type,
-        countryIso2: country,
-        provider: input.provider.trim(),
-        maskedAccount: `••• ${account.slice(-4)}`,
-        detailsEncrypted: this.encryption.encrypt(JSON.stringify(details)),
-      },
+        type: 'withdrawal_method_added',
+        link: '/dashboard/earnings',
+        key: created.id,
+      });
+      return created;
     });
-    return toMethod(row);
+    return toMethod(row, this.methodCooldownMs);
   }
 
   /** Retrait d'un moyen : conservé (historique des demandes), simplement archivé. */
@@ -154,21 +186,29 @@ export class WithdrawalsService {
 
   async request(
     auth: AuthContext,
-    input: { methodId: string; amountUsd: string },
+    input: { methodId: string; amountUsd: string; currentPassword: string },
     client: ClientInfo,
   ): Promise<WithdrawalResponse> {
     if (!AMOUNT.test(input.amountUsd.trim())) throw validation('amountUsd', 'matches');
     const amount = new Prisma.Decimal(input.amountUsd.trim());
     const userId = auth.user.id;
+    await this.auth.confirmPassword(auth, input.currentPassword, client);
 
     const id = await this.prisma.$transaction(async (tx) => {
       // Une demande à la fois par utilisateur : les calculs de solde sont sérialisés.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`withdrawal:${userId}`}))`;
       const method = await tx.withdrawalMethod.findFirst({
         where: { id: input.methodId, userId, archivedAt: null },
-        select: { id: true },
+        select: { id: true, createdAt: true },
       });
       if (!method) throw new NotFoundException({ code: ERROR_CODES.WITHDRAWAL_METHOD_NOT_FOUND });
+      const usableAt = method.createdAt.getTime() + this.methodCooldownMs;
+      if (usableAt > Date.now()) {
+        throw new ConflictException({
+          code: ERROR_CODES.WITHDRAWAL_METHOD_COOLDOWN,
+          meta: { usableAt: new Date(usableAt).toISOString() },
+        });
+      }
       if (await tx.withdrawalRequest.count({ where: { userId, status: { in: OPEN } } })) {
         throw new ConflictException({ code: ERROR_CODES.WITHDRAWAL_ALREADY_OPEN });
       }
@@ -441,7 +481,7 @@ function validation(field: string, rule: string): BadRequestException {
   });
 }
 
-function toMethod(row: MethodRow): WithdrawalMethodResponse {
+function toMethod(row: MethodRow, cooldownMs: number): WithdrawalMethodResponse {
   return {
     id: row.id,
     type: row.type,
@@ -449,6 +489,7 @@ function toMethod(row: MethodRow): WithdrawalMethodResponse {
     provider: row.provider,
     maskedAccount: row.maskedAccount,
     createdAt: row.createdAt.toISOString(),
+    usableAt: new Date(row.createdAt.getTime() + cooldownMs).toISOString(),
   };
 }
 
@@ -457,7 +498,7 @@ function toWithdrawal(row: RequestRow): WithdrawalResponse {
     id: row.id,
     amountUsd: row.amountUsd.toFixed(2),
     status: row.status,
-    method: toMethod(row.method),
+    method: toMethod(row.method, 0),
     payoutReference: row.payoutReference,
     paidAt: row.paidAt?.toISOString() ?? null,
     rejectionReason: row.rejectionReason,

@@ -268,6 +268,8 @@ export interface WithdrawalMethodInput {
   accountHolder: string;
   /** Numéro E.164 pour le Mobile Money, numéro de compte ou IBAN pour un virement. */
   accountNumber: string;
+  /** Mot de passe du compte, redemandé pour toute opération sur les retraits. */
+  currentPassword: string;
 }
 
 export interface WithdrawalMethodResponse {
@@ -277,12 +279,16 @@ export interface WithdrawalMethodResponse {
   provider: string;
   maskedAccount: string;
   createdAt: string;
+  /** Date à partir de laquelle le moyen peut servir (délai de sécurité après l'ajout). */
+  usableAt: string;
 }
 
 export interface WithdrawalRequestInput {
   methodId: string;
   /** Montant en USD, décimal en chaîne (« 12.50 »). */
   amountUsd: string;
+  /** Mot de passe du compte, redemandé pour toute opération sur les retraits. */
+  currentPassword: string;
 }
 
 export interface WithdrawalEventResponse {
@@ -326,7 +332,14 @@ export interface WithdrawalDecisionInput {
 
 // --- Recharges de crédits (phase 3c) ---------------------------------------------------------
 
-export const CREDIT_ORDER_STATUSES = ['pending', 'paid', 'failed', 'abandoned', 'anomaly'] as const;
+export const CREDIT_ORDER_STATUSES = [
+  'pending',
+  'paid',
+  'failed',
+  'abandoned',
+  'anomaly',
+  'refunded',
+] as const;
 export type CreditOrderStatus = (typeof CREDIT_ORDER_STATUSES)[number];
 
 /** Pack proposé à l'achat (seuls les packs actifs et reliés à un produit Chariow). */

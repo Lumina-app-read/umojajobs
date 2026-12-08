@@ -142,6 +142,8 @@ enum SecurityEventType {
   credits_granted
   candidate_terms_accepted
   withdrawal_requested
+  withdrawal_method_added
+  credits_refunded
   withdrawal_status_changed
   credit_pack_changed
   user_suspended
@@ -750,6 +752,10 @@ enum LedgerTransactionType {
   withdrawal_payout
   /// Remboursement d'une consommation de crédits (génération IA échouée).
   credit_refund
+  /// Commission annulée après remboursement de la recharge qui l'a financée.
+  commission_reversal
+  /// Recharge remboursée par le prestataire après attribution des crédits.
+  credit_purchase_refund
 
   @@map("ledger_transaction_type")
 }
@@ -1156,6 +1162,8 @@ enum CreditOrderStatus {
   abandoned
   /// Paiement reçu mais incohérent (produit, montant ou devise) : aucun crédit, revue manuelle.
   anomaly
+  /// Paiement remboursé ou accès révoqué par Chariow après attribution : crédits restants retirés.
+  refunded
 
   @@map("credit_order_status")
 }
@@ -1191,21 +1199,25 @@ model CreditOrder {
 
 /// Paiement confirmé par relecture de la vente chez Chariow (jamais sur la seule notification).
 model Payment {
-  id               String    @id @default(uuid(7)) @db.Uuid
-  orderId          String    @unique @map("order_id") @db.Uuid
-  provider         String    @db.VarChar(20)
-  providerSaleId   String    @map("provider_sale_id") @db.VarChar(100)
-  amountUsd        Decimal   @map("amount_usd") @db.Decimal(20, 2)
-  currency         String    @db.Char(3)
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  orderId             String    @unique @map("order_id") @db.Uuid
+  provider            String    @db.VarChar(20)
+  providerSaleId      String    @map("provider_sale_id") @db.VarChar(100)
+  amountUsd           Decimal   @map("amount_usd") @db.Decimal(20, 2)
+  currency            String    @db.Char(3)
   /// Montant net versé par Chariow après frais (connu au règlement).
-  settlementAmount Decimal?  @map("settlement_amount") @db.Decimal(20, 2)
-  serviceFee       Decimal?  @map("service_fee") @db.Decimal(20, 2)
-  settlementDueAt  DateTime? @map("settlement_due_at") @db.Timestamptz(3)
-  settlementDoneAt DateTime? @map("settlement_done_at") @db.Timestamptz(3)
-  saleStatus       String    @map("sale_status") @db.VarChar(30)
-  rawSnapshot      Json      @map("raw_snapshot")
-  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  settlementAmount    Decimal?  @map("settlement_amount") @db.Decimal(20, 2)
+  serviceFee          Decimal?  @map("service_fee") @db.Decimal(20, 2)
+  settlementDueAt     DateTime? @map("settlement_due_at") @db.Timestamptz(3)
+  settlementDoneAt    DateTime? @map("settlement_done_at") @db.Timestamptz(3)
+  saleStatus          String    @map("sale_status") @db.VarChar(30)
+  rawSnapshot         Json      @map("raw_snapshot")
+  /// Dernière relecture de la vente pour détecter un remboursement ou une révocation d'accès.
+  revocationCheckedAt DateTime? @map("revocation_checked_at") @db.Timestamptz(3)
+  /// Remboursement constaté : crédits restants retirés, commissions non versées annulées.
+  revokedAt           DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   order CreditOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
   lot   CreditLot?
@@ -1560,6 +1572,9 @@ enum NotificationType {
   credits_purchased
   withdrawal_updated
   account_suspended
+  mfa_enabled
+  withdrawal_method_added
+  credits_refunded
 
   @@map("notification_type")
 }

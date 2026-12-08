@@ -10,7 +10,6 @@ import {
   type WithdrawalResponse,
 } from '@opportinities/shared';
 import type Redis from 'ioredis';
-import { totp } from '../src/auth/totp/totp';
 import { LedgerService } from '../src/finance/ledger.service';
 import { type FinancialSettingKey, Prisma } from '../src/generated/prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -18,6 +17,7 @@ import { REDIS_CLIENT } from '../src/redis/redis.module';
 import { createTestApp } from './create-test-app';
 import { ApiClient, registrationPayload, STRONG_PASSWORD, uniqueEmail } from './support/api-client';
 import { extractToken, waitForEmail } from './support/mailpit';
+import { enrollTotp } from './support/mfa';
 
 const day = (days: number): string =>
   new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
@@ -48,12 +48,7 @@ describe('Retraits des contributeurs (intégration)', () => {
     if (role) {
       const found = await prisma.role.findUniqueOrThrow({ where: { code: role } });
       await prisma.userRole.create({ data: { userId: user.id, roleId: found.id } });
-      if (role === 'super_admin') {
-        const { secret } = (await api.post('/api/v1/auth/mfa/totp/setup')).body as {
-          secret: string;
-        };
-        await api.post('/api/v1/auth/mfa/totp/enable', { code: totp(secret) });
-      }
+      await enrollTotp(api);
     }
     await api.post('/api/v1/auth/me/contributor-terms', { version: CONTRIBUTOR_TERMS_VERSION });
     return { userId: user.id, api };
@@ -199,6 +194,7 @@ describe('Retraits des contributeurs (intégration)', () => {
       provider: 'Orange Money',
       accountHolder: 'Awa Diallo',
       accountNumber: '+221 77 123 45 67',
+      currentPassword: STRONG_PASSWORD,
     });
     expect(method.status).toBe(201);
     const methodBody = method.body as WithdrawalMethodResponse;
@@ -207,9 +203,37 @@ describe('Retraits des contributeurs (intégration)', () => {
       where: { id: methodBody.id },
     });
     expect(stored.detailsEncrypted).not.toContain('771234567');
+    // Alerte au titulaire et journal de sécurité.
+    expect(
+      await prisma.notification.count({
+        where: { userId: contributor.userId, type: 'withdrawal_method_added' },
+      }),
+    ).toBe(1);
+
+    // Mot de passe redemandé, puis délai de sécurité avant le premier usage d'un nouveau moyen.
+    const wrongPassword = await contributor.api.post('/api/v1/me/withdrawals', {
+      methodId: methodBody.id,
+      amountUsd: '6',
+      currentPassword: 'mauvais mot de passe',
+    });
+    expect((wrongPassword.body as { code: string }).code).toBe('INVALID_CREDENTIALS');
+    const tooSoon = await contributor.api.post('/api/v1/me/withdrawals', {
+      methodId: methodBody.id,
+      amountUsd: '6',
+      currentPassword: STRONG_PASSWORD,
+    });
+    expect((tooSoon.body as { code: string }).code).toBe('WITHDRAWAL_METHOD_COOLDOWN');
+    await prisma.withdrawalMethod.update({
+      where: { id: methodBody.id },
+      data: { createdAt: new Date(Date.now() - 73 * 60 * 60 * 1000) },
+    });
 
     const ask = (amountUsd: string) =>
-      contributor.api.post('/api/v1/me/withdrawals', { methodId: methodBody.id, amountUsd });
+      contributor.api.post('/api/v1/me/withdrawals', {
+        methodId: methodBody.id,
+        amountUsd,
+        currentPassword: STRONG_PASSWORD,
+      });
     expect(((await ask('0.50')).body as { code: string }).code).toBe('WITHDRAWAL_BELOW_MINIMUM');
     expect(((await ask('13')).body as { code: string }).code).toBe('WITHDRAWAL_INSUFFICIENT_FUNDS');
 
@@ -278,6 +302,7 @@ describe('Retraits des contributeurs (intégration)', () => {
       await contributor.api.post('/api/v1/me/withdrawals', {
         methodId: methods[0]?.id,
         amountUsd: '4',
+        currentPassword: STRONG_PASSWORD,
       })
     ).body as WithdrawalResponse;
     expect((await wallet()).availableUsd).toBe('0.000000');

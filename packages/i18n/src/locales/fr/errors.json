@@ -55,6 +55,7 @@
   "WITHDRAWAL_BELOW_MINIMUM": "Le montant est inférieur au seuil de retrait.",
   "WITHDRAWAL_INSUFFICIENT_FUNDS": "Le montant dépasse votre solde disponible.",
   "WITHDRAWAL_ALREADY_OPEN": "Une demande de retrait est déjà en cours.",
+  "WITHDRAWAL_METHOD_COOLDOWN": "Par sécurité, un nouveau moyen de retrait ne peut servir qu'après un délai d'attente. Réessayez plus tard ou choisissez un moyen déjà enregistré.",
   "WITHDRAWAL_INVALID_TRANSITION": "Cette action n'est pas possible dans l'état actuel de la demande.",
   "WITHDRAWAL_DUAL_APPROVAL": "Au-delà du seuil, le versement doit être confirmé par un autre administrateur que celui qui l'a approuvé.",
   "WITHDRAWAL_SELF_REVIEW": "Vous ne pouvez pas traiter votre propre demande de retrait.",

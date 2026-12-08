@@ -34,7 +34,8 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 FROM build AS migrate
 WORKDIR /repo/apps/api
 USER node
-CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
+# Migrations (propriétaire des tables), puis rôle restreint de l'API (scripts/provision-app-role.ts).
+CMD ["sh", "-c", "pnpm exec prisma migrate deploy && pnpm db:provision-app-role"]
 
 # --- Exécution : Node, dépendances de production et Chromium (export PDF du Career Studio) ---
 FROM ${NODE_IMAGE} AS runtime

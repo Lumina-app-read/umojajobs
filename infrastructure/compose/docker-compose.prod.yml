@@ -70,6 +70,9 @@ services:
     restart: 'no'
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+      # Rôle restreint de l'API, créé ou mis à jour après les migrations.
+      APP_DB_USER: ${APP_DB_USER:?APP_DB_USER manquant}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?APP_DB_PASSWORD manquant}
     depends_on:
       postgres:
         condition: service_healthy
@@ -87,7 +90,8 @@ services:
       NODE_ENV: production
       API_PORT: 4000
       APP_URL: ${SITE_URL:?SITE_URL manquant}
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+      # Rôle restreint (lecture et écriture des lignes) préparé par le service migrate.
+      DATABASE_URL: postgresql://${APP_DB_USER:?APP_DB_USER manquant}:${APP_DB_PASSWORD:?APP_DB_PASSWORD manquant}@postgres:5432/${POSTGRES_DB}?schema=public
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       COOKIE_SECURE: 'true'
       # Nginx seul devant l'API ; pour les rendus serveur, le serveur web relaie l'adresse posée par Nginx.

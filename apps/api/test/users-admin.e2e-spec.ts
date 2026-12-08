@@ -7,13 +7,13 @@ import {
   type AuditLogPage,
 } from '@opportinities/shared';
 import type Redis from 'ioredis';
-import { totp } from '../src/auth/totp/totp';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { REDIS_CLIENT } from '../src/redis/redis.module';
 import { createTestApp } from './create-test-app';
 import { ApiClient, registrationPayload, STRONG_PASSWORD, uniqueEmail } from './support/api-client';
 import { extractToken, waitForEmail } from './support/mailpit';
 import { givePaidCredits } from './support/paid-credits';
+import { enrollTotp } from './support/mfa';
 
 const BASE = '/api/v1/admin/users';
 const REASON = 'Signalements répétés vérifiés';
@@ -42,13 +42,7 @@ describe('Administration des utilisateurs et des rôles (intégration)', () => {
     if (role) {
       const found = await prisma.role.findUniqueOrThrow({ where: { code: role } });
       await prisma.userRole.create({ data: { userId: user.id, roleId: found.id } });
-      if (role !== 'moderator') {
-        const { secret } = (await api.post('/api/v1/auth/mfa/totp/setup')).body as {
-          secret: string;
-        };
-        const enabled = await api.post('/api/v1/auth/mfa/totp/enable', { code: totp(secret) });
-        expect(enabled.status).toBe(200);
-      }
+      await enrollTotp(api);
     }
     return { id: user.id, email, api };
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, Check, Copy, ShieldCheck, Smartphone } from 'lucide-react';
+import { ArrowRight, Check, Copy, Lock, ShieldCheck, Smartphone } from 'lucide-react';
 import { type RecoveryCodesResponse, type TotpSetupResponse } from '@opportinities/shared';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
@@ -8,7 +8,7 @@ import { toDataURL } from 'qrcode';
 import { type FormEvent, useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Checkbox, FormField } from '@/components/ui/form-field';
+import { Checkbox, FormField, PasswordField } from '@/components/ui/form-field';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api/client';
 import { useFormErrors } from '@/lib/use-form-errors';
@@ -30,17 +30,27 @@ export function MfaSetup() {
   const { fieldMessage, fromApiError } = useFormErrors();
   const [step, setStep] = useState<Step>({ name: 'intro' });
   const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
+  const [passwordError, setPasswordError] = useState<FieldError | undefined>();
   const [codeError, setCodeError] = useState<FieldError | undefined>();
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  async function start() {
-    setBusy(true);
+  async function start(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setFormError(null);
+    // Mot de passe redemandé par l'API avant tout secret : une session seule ne suffit pas.
+    const missing: FieldError | undefined = password ? undefined : { key: 'required' };
+    setPasswordError(missing);
+    if (missing) return;
+    setBusy(true);
     try {
-      const setup = await api.post<TotpSetupResponse>('/auth/mfa/totp/setup');
+      const setup = await api.post<TotpSetupResponse>('/auth/mfa/totp/setup', {
+        currentPassword: password,
+      });
+      setPassword('');
       const qrDataUrl = await toDataURL(setup.otpauthUri, { margin: 1, width: 224 });
       setStep({ name: 'scan', secret: setup.secret, qrDataUrl });
     } catch (error) {
@@ -72,20 +82,33 @@ export function MfaSetup() {
 
   if (step.name === 'intro') {
     return (
-      <div className="space-y-5">
+      <form onSubmit={start} noValidate className="space-y-5">
         {formError && <Alert tone="error">{formError}</Alert>}
         <p className="text-sm text-fg-muted">{t('mfa.setupIntro')}</p>
+        <PasswordField
+          showLabel={t('password.show')}
+          hideLabel={t('password.hide')}
+          label={t('fields.currentPassword')}
+          name="currentPassword"
+          icon={Lock}
+          placeholder={t('placeholders.currentPassword')}
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          error={fieldMessage(passwordError)}
+          required
+        />
         <Button
+          type="submit"
           fullWidth
           size="lg"
           trailingIcon={ArrowRight}
-          onClick={start}
           loading={busy}
           loadingLabel={tActions('loading')}
         >
           {tActions('continue')}
         </Button>
-      </div>
+      </form>
     );
   }
 

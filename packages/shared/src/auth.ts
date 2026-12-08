@@ -3,7 +3,7 @@ export const ROLE_CODES = ['user', 'moderator', 'admin', 'super_admin'] as const
 export type RoleCode = (typeof ROLE_CODES)[number];
 
 /** Rôles pour lesquels la double authentification (TOTP) est obligatoire (décision D7). */
-export const MFA_REQUIRED_ROLES: readonly RoleCode[] = ['admin', 'super_admin'];
+export const MFA_REQUIRED_ROLES: readonly RoleCode[] = ['moderator', 'admin', 'super_admin'];
 
 /**
  * Permissions vérifiées côté API. Le frontend ne s'en sert que pour adapter l'affichage :
@@ -82,6 +82,8 @@ export const SECURITY_EVENT_TYPES = [
   'financial_setting_changed',
   'credits_granted',
   'withdrawal_requested',
+  'withdrawal_method_added',
+  'credits_refunded',
   'withdrawal_status_changed',
   'credit_pack_changed',
   'user_suspended',
