@@ -409,7 +409,8 @@
         "ai_regenerate_section": "IA : régénération d’une section",
         "ai_improve_text": "IA : amélioration d’un texte",
         "doc_bundle": "Dossier rassemblé (un seul PDF)",
-        "doc_badge": "Badge professionnel (PDF recto et verso)"
+        "doc_badge": "Badge professionnel (PDF recto et verso)",
+        "doc_business_card": "Carte de visite (PDF recto et verso)"
       },
       "grant": {
         "title": "Attribuer des crédits gratuits",

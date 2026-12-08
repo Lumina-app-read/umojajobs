@@ -29,7 +29,7 @@
     "preview": "Preview",
     "front": "Front",
     "back": "Back",
-    "previewHint": "Preview at business card scale (85 × 55 mm). PDF export (single card or A4 sheet) comes in the next step.",
+    "previewHint": "Preview at business card scale (85 × 55 mm).",
     "optional": "(optional)",
     "delete": "Delete the card",
     "deleteTitle": "Delete this card?",
@@ -121,5 +121,36 @@
   "card": {
     "namePlaceholder": "Your name",
     "companyPlaceholder": "Company name"
+  },
+  "export": {
+    "button": "Export as PDF",
+    "title": "Export the card as PDF",
+    "intro": "Front and back of the card, ready to print, in the format of your choice.",
+    "cost": "{credits, plural, one {# credit} other {# credits}}",
+    "balance": "Your balance: {credits, plural, one {# credit} other {# credits}}",
+    "window": "{days, plural, one {Free re-exports for # day} other {Free re-exports for # days}} after payment.",
+    "covered": "Free re-export until {date}: no credits will be charged.",
+    "priceMissing": "Business card export is not open yet: its price has not been set.",
+    "short": "Your balance is not enough for this export.",
+    "buyCredits": "Buy credits",
+    "declarationTitle": "Declaration",
+    "declaration": "I certify that I am authorised to use this company’s name and logo, and that the information on this card is accurate.",
+    "submit": "Export ({credits, plural, one {# credit} other {# credits}})",
+    "submitFree": "Export for free",
+    "cancel": "Cancel",
+    "done": "Card exported: the download is starting.",
+    "history": "Card exports",
+    "historyEmpty": "No exports yet.",
+    "paid": "Paid",
+    "free": "Free re-export",
+    "download": "Download",
+    "downloadError": "The PDF could not be downloaded. Try again.",
+    "formatLabel": "Print format",
+    "format": {
+      "card": "Card (85 × 55 mm)",
+      "cardHint": "For a print shop: front and back on two pages at the exact card size.",
+      "a4": "A4 sheet of 10 cards",
+      "a4Hint": "For an office printer: fronts on page 1, backs on page 2, crop marks. Print at 100%, double-sided (long edge)."
+    }
   }
 }

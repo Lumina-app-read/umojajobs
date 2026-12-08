@@ -20,6 +20,7 @@ import {
   type Locale,
 } from '@opportinities/shared';
 import { uuidv7 } from '../common/uuid-v7';
+import { FinancialSettingsService } from '../finance/financial-settings.service';
 import { type BusinessCard, type Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { InvalidImageError, processImage, type UploadedImage } from '../storage/image-processing';
@@ -43,7 +44,12 @@ function toSummary(row: BusinessCard): BusinessCardSummary {
   };
 }
 
-function toResponse(row: BusinessCard): BusinessCardResponse {
+type BaseResponse = Omit<
+  BusinessCardResponse,
+  'exports' | 'cost' | 'balance' | 'coveredUntil' | 'reexportWindowDays'
+>;
+
+function toBase(row: BusinessCard): BaseResponse {
   const key = row.logoStorageKey;
   return {
     ...toSummary(row),
@@ -64,7 +70,45 @@ export class BusinessCardsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+    private readonly settings: FinancialSettingsService,
   ) {}
+
+  /** Réponse complète : exports récents, prix en vigueur, solde et période de ré-export. */
+  async respond(userId: string, row: BusinessCard): Promise<BusinessCardResponse> {
+    const [exports, account, cost, pass, windowDays] = await Promise.all([
+      this.prisma.businessCardExport.findMany({
+        where: { cardId: row.id },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+      }),
+      this.prisma.creditAccount.findUnique({ where: { userId }, select: { balance: true } }),
+      this.settings.requireCost('doc_business_card').catch(() => null),
+      this.prisma.businessCardPass.findFirst({
+        where: { cardId: row.id },
+        orderBy: { createdAt: 'desc' },
+        select: { validUntil: true },
+      }),
+      this.settings
+        .require('studio_reexport_window_days')
+        .then((value) => value.toNumber())
+        .catch(() => 0),
+    ]);
+    return {
+      ...toBase(row),
+      exports: exports.map((item) => ({
+        id: item.id,
+        status: item.status,
+        format: item.format === 'a4' ? ('a4' as const) : ('card' as const),
+        charged: item.charged,
+        sizeBytes: item.sizeBytes,
+        createdAt: item.createdAt.toISOString(),
+      })),
+      cost,
+      balance: account?.balance ?? 0,
+      coveredUntil: pass && pass.validUntil > new Date() ? pass.validUntil.toISOString() : null,
+      reexportWindowDays: windowDays,
+    };
+  }
 
   async list(userId: string): Promise<BusinessCardSummary[]> {
     const rows = await this.prisma.businessCard.findMany({
@@ -89,11 +133,11 @@ export class BusinessCardsService {
         content: emptyBusinessCardContent() as unknown as Prisma.InputJsonValue,
       },
     });
-    return toResponse(row);
+    return this.respond(userId, row);
   }
 
   async get(userId: string, id: string): Promise<BusinessCardResponse> {
-    return toResponse(await this.find(userId, id));
+    return this.respond(userId, await this.find(userId, id));
   }
 
   async update(
@@ -131,6 +175,16 @@ export class BusinessCardsService {
 
   async remove(userId: string, id: string): Promise<void> {
     const card = await this.find(userId, id);
+    // Les PDF exportés disparaissent avec la carte ; les paiements restent pour la comptabilité.
+    const exported = await this.prisma.businessCardExport.findMany({
+      where: { cardId: card.id, storageKey: { not: null } },
+      select: { storageKey: true },
+    });
+    await this.prisma.businessCardExport.updateMany({
+      where: { cardId: card.id },
+      data: { storageKey: null },
+    });
+    for (const row of exported) await this.discard(row.storageKey);
     await this.prisma.businessCard.update({
       where: { id: card.id },
       data: { deletedAt: new Date(), logoStorageKey: null },
@@ -168,7 +222,7 @@ export class BusinessCardsService {
       data: { logoStorageKey: key },
     });
     await this.discard(card.logoStorageKey);
-    return toResponse(updated);
+    return this.respond(userId, updated);
   }
 
   async readLogo(userId: string, id: string): Promise<Buffer> {
@@ -184,7 +238,7 @@ export class BusinessCardsService {
       data: { logoStorageKey: null },
     });
     await this.discard(card.logoStorageKey);
-    return toResponse(updated);
+    return this.respond(userId, updated);
   }
 
   async find(userId: string, id: string): Promise<BusinessCard> {
@@ -198,7 +252,7 @@ export class BusinessCardsService {
   private async discard(key: string | null): Promise<void> {
     if (!key) return;
     await this.storage.remove(key).catch((error: unknown) => {
-      this.logger.warn(`Logo ${key} non supprimé : ${(error as Error).message}`);
+      this.logger.warn(`Objet ${key} non supprimé : ${(error as Error).message}`);
     });
   }
 }

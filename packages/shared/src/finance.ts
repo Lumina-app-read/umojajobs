@@ -44,6 +44,7 @@ export const CREDIT_SERVICES = [
   'doc_pack',
   'doc_bundle',
   'doc_badge',
+  'doc_business_card',
   'ai_generate_cv',
   'ai_generate_cover_letter',
   'ai_generate_application_letter',

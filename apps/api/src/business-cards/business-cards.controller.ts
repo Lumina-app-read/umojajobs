@@ -9,30 +9,55 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBody, ApiConsumes, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiOkResponse,
+  ApiProperty,
+  ApiPropertyOptional,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
   BUSINESS_CARD_LIMITS,
+  BUSINESS_CARD_PRINT_FORMATS,
   BUSINESS_CARD_TEMPLATES,
   type BusinessCardContent,
   type BusinessCardCreateInput,
+  type BusinessCardExportInput,
+  type BusinessCardExportResponse,
+  type BusinessCardPrintFormat,
+  type BusinessCardRenderData,
   type BusinessCardResponse,
   type BusinessCardSummary,
   type BusinessCardTemplate,
   type BusinessCardUpdateInput,
+  type CareerExportDownloadResponse,
   type Locale,
   SUPPORTED_LOCALES,
 } from '@opportinities/shared';
 import { Transform } from 'class-transformer';
-import { IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, Length, Min } from 'class-validator';
+import {
+  Equals,
+  IsIn,
+  IsInt,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  Min,
+} from 'class-validator';
 import { type AuthContext } from '../auth/auth-context';
-import { CurrentAuth } from '../security/decorators';
+import { CurrentAuth, Public } from '../security/decorators';
 import { type UploadedImage } from '../storage/image-processing';
+import { BusinessCardExportsService } from './business-card-exports.service';
 import { BusinessCardsService } from './business-cards.service';
 
 const HOUR = 60 * 60 * 1000;
@@ -87,11 +112,53 @@ class BusinessCardIdDto {
   id!: string;
 }
 
+class BusinessCardExportIdDto extends BusinessCardIdDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  exportId!: string;
+}
+
+class ExportIdDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  exportId!: string;
+}
+
+class RenderTokenDto {
+  @ApiProperty()
+  @IsString()
+  @Length(10, 200)
+  token!: string;
+}
+
+class ExportBusinessCardDto implements BusinessCardExportInput {
+  @ApiProperty({ format: 'uuid', description: 'Identifiant aléatoire généré par le navigateur.' })
+  @IsUUID()
+  idempotencyKey!: string;
+
+  @ApiProperty({
+    enum: BUSINESS_CARD_PRINT_FORMATS,
+    description: 'Carte seule (recto, verso) ou planche A4 de 10 cartes.',
+  })
+  @IsIn(BUSINESS_CARD_PRINT_FORMATS)
+  format!: BusinessCardPrintFormat;
+
+  @ApiProperty({
+    description: "L'utilisateur certifie être autorisé à utiliser le nom et le logo de la société.",
+    enum: [true],
+  })
+  @Equals(true)
+  declarationAccepted!: true;
+}
+
 /** Cartes de visite de l'utilisateur connecté. */
 @ApiTags('business-cards')
 @Controller('me/business-cards')
 export class BusinessCardsController {
-  constructor(private readonly cards: BusinessCardsService) {}
+  constructor(
+    private readonly cards: BusinessCardsService,
+    private readonly exports: BusinessCardExportsService,
+  ) {}
 
   @Get()
   list(@CurrentAuth() auth: AuthContext): Promise<BusinessCardSummary[]> {
@@ -167,5 +234,48 @@ export class BusinessCardsController {
     @Param() params: BusinessCardIdDto,
   ): Promise<BusinessCardResponse> {
     return this.cards.removeLogo(auth.user.id, params.id);
+  }
+
+  /**
+   * Export PDF (recto et verso) : déclaration d'autorisation obligatoire, crédits débités sauf
+   * pendant une période de ré-export gratuit.
+   */
+  @Post(':id/exports')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  export(
+    @CurrentAuth() auth: AuthContext,
+    @Param() params: BusinessCardIdDto,
+    @Body() body: ExportBusinessCardDto,
+  ): Promise<BusinessCardExportResponse> {
+    return this.exports.export(auth.user.id, params.id, body.idempotencyKey, body.format);
+  }
+
+  @Get(':id/exports/:exportId/download')
+  @ApiOkResponse({ description: 'Lien signé de courte durée vers le PDF.' })
+  download(
+    @CurrentAuth() auth: AuthContext,
+    @Param() params: BusinessCardExportIdDto,
+  ): Promise<CareerExportDownloadResponse> {
+    return this.exports.download(auth.user.id, params.id, params.exportId);
+  }
+}
+
+/**
+ * Page d'impression d'une carte, lue par le Chromium de l'API : aucune session, accès réservé au
+ * jeton signé, propre à l'export et valable deux minutes.
+ */
+@ApiTags('business-cards')
+@Controller('internal/business-card-exports')
+export class BusinessCardRenderController {
+  constructor(private readonly exports: BusinessCardExportsService) {}
+
+  @Public()
+  @Get(':exportId/render-data')
+  renderData(
+    @Param() params: ExportIdDto,
+    @Query() query: RenderTokenDto,
+  ): Promise<BusinessCardRenderData> {
+    return this.exports.renderData(params.exportId, query.token);
   }
 }

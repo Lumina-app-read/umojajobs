@@ -51,6 +51,7 @@ import { api, apiUpload } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import { cn } from '@/lib/cn';
 import { Section } from '@/features/studio/form-section';
+import { BusinessCardExportButton, BusinessCardExports } from './business-card-export';
 import { BusinessCardView } from './business-card-view';
 
 const AUTOSAVE_DELAY_MS = 1_000;
@@ -284,6 +285,7 @@ export function BusinessCardEditor({ initial }: { initial: BusinessCardResponse 
           <Button variant="ghost" size="sm" icon={Trash2} onClick={() => setDeleting('open')}>
             {t('delete')}
           </Button>
+          <BusinessCardExportButton card={card} ready={state === 'saved'} onExported={setCard} />
         </div>
       </div>
 
@@ -641,6 +643,7 @@ export function BusinessCardEditor({ initial }: { initial: BusinessCardResponse 
             </figure>
           ))}
           <p className="text-xs text-fg-subtle">{t('previewHint')}</p>
+          <BusinessCardExports card={card} />
         </aside>
       </div>
 

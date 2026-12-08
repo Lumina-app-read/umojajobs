@@ -29,7 +29,7 @@
     "preview": "Aperçu",
     "front": "Recto",
     "back": "Verso",
-    "previewHint": "Aperçu à l’échelle d’une carte de visite (85 × 55 mm). L’export PDF (carte ou planche A4) arrive à l’étape suivante.",
+    "previewHint": "Aperçu à l’échelle d’une carte de visite (85 × 55 mm).",
     "optional": "(facultatif)",
     "delete": "Supprimer la carte",
     "deleteTitle": "Supprimer cette carte ?",
@@ -121,5 +121,36 @@
   "card": {
     "namePlaceholder": "Votre nom",
     "companyPlaceholder": "Nom de la société"
+  },
+  "export": {
+    "button": "Exporter en PDF",
+    "title": "Exporter la carte en PDF",
+    "intro": "Recto et verso de la carte, prêts à imprimer, au format de votre choix.",
+    "cost": "{credits, plural, one {# crédit} other {# crédits}}",
+    "balance": "Votre solde : {credits, plural, one {# crédit} other {# crédits}}",
+    "window": "{days, plural, one {Ré-exports gratuits pendant # jour} other {Ré-exports gratuits pendant # jours}} après le paiement.",
+    "covered": "Ré-export gratuit jusqu’au {date} : aucun crédit ne sera débité.",
+    "priceMissing": "L’export des cartes de visite n’est pas encore ouvert : son prix n’a pas été fixé.",
+    "short": "Votre solde ne suffit pas pour cet export.",
+    "buyCredits": "Acheter des crédits",
+    "declarationTitle": "Déclaration",
+    "declaration": "Je certifie être autorisé(e) à utiliser le nom et le logo de cette société, et que les informations de cette carte sont exactes.",
+    "submit": "Exporter ({credits, plural, one {# crédit} other {# crédits}})",
+    "submitFree": "Exporter gratuitement",
+    "cancel": "Annuler",
+    "done": "Carte exportée : le téléchargement commence.",
+    "history": "Exports de la carte",
+    "historyEmpty": "Aucun export pour le moment.",
+    "paid": "Payé",
+    "free": "Ré-export gratuit",
+    "download": "Télécharger",
+    "downloadError": "Le PDF n’a pas pu être téléchargé. Réessayez.",
+    "formatLabel": "Format d’impression",
+    "format": {
+      "card": "Carte (85 × 55 mm)",
+      "cardHint": "Pour un imprimeur : recto et verso sur deux pages au format exact de la carte.",
+      "a4": "Planche A4 de 10 cartes",
+      "a4Hint": "Pour une imprimante de bureau : rectos en page 1, versos en page 2, traits de coupe. Imprimez à 100 %, recto verso (bord long)."
+    }
   }
 }
