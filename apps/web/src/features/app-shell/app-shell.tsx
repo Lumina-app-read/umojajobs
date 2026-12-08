@@ -69,18 +69,13 @@ function useNavGroups(variant: ShellVariant, permissions: string[]): NavGroupVie
   return groups;
 }
 
-/** Bloc utilisateur (bas de la barre latérale et du tiroir) : identité et déconnexion. */
-function UserBlock({ user }: { user: ShellUser }) {
-  const fullName = `${user.firstName} ${user.lastName}`;
+/**
+ * Bas de la barre latérale et du tiroir : déconnexion seule, sans nom ni email (décision du
+ * propriétaire ; l'avatar de l'en-tête reste).
+ */
+function UserBlock() {
   return (
     <div className="grid gap-3 border-t border-line p-4">
-      <div className="flex min-w-0 items-center gap-3">
-        <Avatar name={fullName} size="lg" />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-fg">{fullName}</p>
-          <p className="truncate text-xs text-fg-muted">{user.email}</p>
-        </div>
-      </div>
       <LogoutButton className="w-full" />
       <CookiePreferencesLink className="justify-center text-xs text-fg-subtle transition-colors hover:text-fg" />
     </div>
@@ -110,12 +105,10 @@ function Brand({ variant, onNavigate }: { variant: ShellVariant; onNavigate?: ()
 
 /** Tiroir de navigation (mobile et tablette). */
 function AppDrawer({
-  user,
   variant,
   groups,
   label,
 }: {
-  user: ShellUser;
   variant: ShellVariant;
   groups: NavGroupView[];
   label: string;
@@ -168,7 +161,7 @@ function AppDrawer({
             <div className="flex-1 overflow-y-auto px-3 py-4">
               <AppNavList groups={groups} label={label} onNavigate={close} />
             </div>
-            <UserBlock user={user} />
+            <UserBlock />
           </DialogPanel>
         </div>
       </Dialog>
@@ -239,13 +232,13 @@ export function AppShell({
         <div className="flex-1 overflow-y-auto px-3 py-4">
           <AppNavList groups={groups} label={navLabel} dense />
         </div>
-        <UserBlock user={user} />
+        <UserBlock />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="header-elevate sticky top-0 z-30 border-b border-line bg-surface/85 backdrop-blur-md backdrop-saturate-150">
           <div className="flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8">
-            <AppDrawer user={user} variant={variant} groups={groups} label={navLabel} />
+            <AppDrawer variant={variant} groups={groups} label={navLabel} />
             <div className="lg:hidden">
               <Brand variant={variant} />
             </div>
