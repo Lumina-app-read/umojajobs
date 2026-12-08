@@ -47,6 +47,10 @@
       "badge": {
         "title": "Badge professionnel",
         "hint": "Badge recto au format carte, avec photo, logo et code QR de vérification."
+      },
+      "businessCard": {
+        "title": "Carte de visite professionnelle",
+        "hint": "Recto et verso au format 85 × 55 mm, avec logo et code QR de vos coordonnées."
       }
     }
   },

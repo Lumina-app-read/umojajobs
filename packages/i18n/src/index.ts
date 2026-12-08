@@ -1,5 +1,6 @@
 import enAuth from './locales/en/auth.json';
 import enBadges from './locales/en/badges.json';
+import enBusinessCards from './locales/en/business-cards.json';
 import enBundles from './locales/en/bundles.json';
 import enCommon from './locales/en/common.json';
 import enEmails from './locales/en/emails.json';
@@ -12,6 +13,7 @@ import enStudio from './locales/en/studio.json';
 import enValidation from './locales/en/validation.json';
 import frAuth from './locales/fr/auth.json';
 import frBadges from './locales/fr/badges.json';
+import frBusinessCards from './locales/fr/business-cards.json';
 import frBundles from './locales/fr/bundles.json';
 import frCommon from './locales/fr/common.json';
 import frEmails from './locales/fr/emails.json';
@@ -47,6 +49,7 @@ export const CATALOGS = {
     studio: frStudio,
     bundles: frBundles,
     badges: frBadges,
+    businessCards: frBusinessCards,
     registry: frRegistry,
     notifications: frNotifications,
     landing: frLanding,
@@ -61,6 +64,7 @@ export const CATALOGS = {
     studio: enStudio,
     bundles: enBundles,
     badges: enBadges,
+    businessCards: enBusinessCards,
     registry: enRegistry,
     notifications: enNotifications,
     landing: enLanding,
@@ -97,6 +101,7 @@ export function getStudioClientMessages(locale: I18nLocale) {
     studio: catalog.studio,
     bundles: catalog.bundles,
     badges: catalog.badges,
+    businessCards: catalog.businessCards,
   };
 }
 
@@ -116,6 +121,7 @@ export function getWebMessages(locale: I18nLocale) {
     studio: catalog.studio,
     bundles: catalog.bundles,
     badges: catalog.badges,
+    businessCards: catalog.businessCards,
     notifications: catalog.notifications,
     landing: catalog.landing,
     registry: catalog.registry,

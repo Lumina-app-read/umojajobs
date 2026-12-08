@@ -4,6 +4,8 @@ import {
   type BadgeResponse,
   type BadgeSummary,
   type BadgeVerification,
+  type BusinessCardResponse,
+  type BusinessCardSummary,
   type AdminOverview,
   type NotificationEmailStatus,
   type PlatformStatus,
@@ -386,6 +388,20 @@ export async function getBadgeVerification(
   if (!result) return null;
   if (result.status === 404 || result.status === 400) return 'unknown';
   return result.data;
+}
+
+/** Cartes de visite de l'utilisateur (null si l'API ne répond pas). */
+export async function getBusinessCards(): Promise<BusinessCardSummary[] | null> {
+  const result = await serverGet<BusinessCardSummary[]>('/me/business-cards').catch(() => null);
+  return result?.data ?? null;
+}
+
+/** Une carte de visite (null si elle n'existe pas ou n'appartient pas à l'utilisateur). */
+export async function getBusinessCard(id: string): Promise<BusinessCardResponse | null> {
+  const result = await serverGet<BusinessCardResponse>(
+    `/me/business-cards/${encodeURIComponent(id)}`,
+  ).catch(() => null);
+  return result?.data ?? null;
 }
 
 /** Un badge (null s'il n'existe pas ou n'appartient pas à l'utilisateur). */

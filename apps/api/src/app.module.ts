@@ -16,6 +16,7 @@ import { UnlocksModule } from './unlocks/unlocks.module';
 import { PaymentsModule } from './payments/payments.module';
 import { BadgesModule } from './badges/badges.module';
 import { BundlesModule } from './bundles/bundles.module';
+import { BusinessCardsModule } from './business-cards/business-cards.module';
 import { StudioModule } from './studio/studio.module';
 import { AuditModule } from './audit/audit.module';
 import { AdminModule } from './admin/admin.module';
@@ -72,6 +73,7 @@ import { StorageModule } from './storage/storage.module';
     StudioModule,
     BundlesModule,
     BadgesModule,
+    BusinessCardsModule,
     UsersModule,
     CatalogModule,
     NotificationsModule,

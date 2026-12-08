@@ -47,6 +47,10 @@
       "badge": {
         "title": "Professional badge",
         "hint": "Card-size front badge with photo, logo and verification QR code."
+      },
+      "businessCard": {
+        "title": "Professional business card",
+        "hint": "Front and back, 85 × 55 mm, with logo and a QR code of your details."
       }
     }
   },

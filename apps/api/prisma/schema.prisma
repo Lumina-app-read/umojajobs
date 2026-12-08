@@ -220,6 +220,7 @@ model User {
   careerDocumentPacks   CareerDocumentPack[]    @relation("CareerDocumentPackUser")
   documentBundles       DocumentBundle[]        @relation("DocumentBundleOwner")
   professionalBadges    ProfessionalBadge[]     @relation("ProfessionalBadgeOwner")
+  businessCards         BusinessCard[]          @relation("BusinessCardOwner")
   notifications         Notification[]          @relation("NotificationRecipient")
   auditLogs             AuditLog[]              @relation("AuditActor")
   careerDocumentExports CareerDocumentExport[]  @relation("CareerDocumentExportUser")
@@ -1729,4 +1730,26 @@ model ProfessionalBadgeExport {
   @@unique([badgeId, idempotencyKey])
   @@index([badgeId, createdAt(sort: Desc)])
   @@map("professional_badge_exports")
+}
+
+/// Carte de visite professionnelle (85 × 55 mm, recto et verso) créée par l'utilisateur.
+model BusinessCard {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  title          String    @db.VarChar(120)
+  language       Locale
+  templateKey    String    @map("template_key") @db.VarChar(40)
+  content        Json
+  /// Logo de la société (stockage privé, PNG, proportions conservées).
+  logoStorageKey String?   @map("logo_storage_key") @db.VarChar(300)
+  /// Version optimiste : une modification concurrente est refusée.
+  version        Int       @default(1)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  user User @relation("BusinessCardOwner", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, deletedAt, updatedAt(sort: Desc)])
+  @@map("business_cards")
 }

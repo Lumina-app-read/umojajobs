@@ -107,5 +107,8 @@
   "BADGE_VERSION_CONFLICT": "This badge was changed elsewhere. Reload the page to get the latest version.",
   "BADGE_IMAGE_INVALID": "Image rejected: choose a JPEG, PNG or WebP image of 5 MB at most.",
   "BADGE_IMAGE_NOT_FOUND": "Image not found.",
-  "BADGE_REVOKED": "This badge has been revoked: it can no longer be exported."
+  "BADGE_REVOKED": "This badge has been revoked: it can no longer be exported.",
+  "BUSINESS_CARD_NOT_FOUND": "Business card not found.",
+  "BUSINESS_CARD_LIMIT": "You have reached the maximum number of business cards. Delete one to create another.",
+  "BUSINESS_CARD_VERSION_CONFLICT": "This card was changed elsewhere. Reload the page to get the latest version."
 }

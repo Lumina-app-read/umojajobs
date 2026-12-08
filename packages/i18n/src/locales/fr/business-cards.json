@@ -1,0 +1,124 @@
+{
+  "title": "Cartes de visite",
+  "intro": "Créez votre carte de visite professionnelle, recto et verso, avec votre logo et un code QR qui enregistre vos coordonnées.",
+  "empty": "Aucune carte de visite pour le moment",
+  "emptyBody": "Créez votre première carte : la saisie et l’aperçu sont gratuits.",
+  "create": "Nouvelle carte",
+  "createTitle": "Créer une carte de visite",
+  "createIntro": "Donnez-lui un nom pour la retrouver. Vous pourrez tout modifier ensuite.",
+  "createSubmit": "Créer la carte",
+  "cancel": "Annuler",
+  "updated": "Modifiée le {date}",
+  "open": "Ouvrir",
+  "noPerson": "Nom non renseigné",
+  "fields": {
+    "title": {
+      "label": "Nom de la carte",
+      "placeholder": "Ex. : Carte Logistique Ouest"
+    }
+  },
+  "editor": {
+    "backToList": "Mes cartes",
+    "saved": "Enregistrée",
+    "saving": "Enregistrement…",
+    "unsaved": "Modifications non enregistrées",
+    "invalid": "Corrigez les champs signalés",
+    "conflict": "Cette carte a été modifiée ailleurs.",
+    "reload": "Recharger",
+    "form": "Saisie",
+    "preview": "Aperçu",
+    "front": "Recto",
+    "back": "Verso",
+    "previewHint": "Aperçu à l’échelle d’une carte de visite (85 × 55 mm). L’export PDF (carte ou planche A4) arrive à l’étape suivante.",
+    "optional": "(facultatif)",
+    "delete": "Supprimer la carte",
+    "deleteTitle": "Supprimer cette carte ?",
+    "deleteBody": "La carte et son logo seront définitivement effacés.",
+    "deleteConfirm": "Supprimer",
+    "deleteError": "La carte n’a pas pu être supprimée. Réessayez.",
+    "sections": {
+      "person": "Vous",
+      "company": "Société",
+      "companyHint": "Utilisez uniquement le nom et le logo d’une société qui vous y autorise.",
+      "contact": "Coordonnées",
+      "back": "Verso",
+      "appearance": "Présentation"
+    },
+    "fields": {
+      "fullName": {
+        "label": "Nom complet",
+        "placeholder": "Ex. : Awa Diallo"
+      },
+      "jobTitle": {
+        "label": "Fonction",
+        "placeholder": "Ex. : Responsable des opérations"
+      },
+      "companyName": {
+        "label": "Nom de la société",
+        "placeholder": "Ex. : Logistique Ouest SA"
+      },
+      "companyTagline": {
+        "label": "Activité ou slogan",
+        "placeholder": "Ex. : Transport et entreposage"
+      },
+      "phone": {
+        "label": "Téléphone fixe",
+        "placeholder": "Ex. : +221 33 800 00 00"
+      },
+      "mobile": {
+        "label": "Mobile",
+        "placeholder": "Ex. : +221 77 000 00 00"
+      },
+      "email": {
+        "label": "Email",
+        "placeholder": "Ex. : awa.diallo@societe.com"
+      },
+      "website": {
+        "label": "Site web",
+        "placeholder": "Ex. : https://www.societe.com"
+      },
+      "address": {
+        "label": "Adresse",
+        "placeholder": "Ex. : Route de Rufisque, Dakar"
+      },
+      "backNote": {
+        "label": "Phrase du verso",
+        "placeholder": "Ex. : Transport, entreposage et distribution"
+      },
+      "template": "Modèle",
+      "color": "Couleur principale",
+      "colorCustom": "Couleur personnalisée",
+      "qr": "Code QR du verso"
+    },
+    "qr": {
+      "vcard": "Fiche contact",
+      "vcardHint": "Le téléphone qui le scanne propose d’enregistrer vos coordonnées.",
+      "website": "Site web",
+      "websiteHint": "Ouvre l’adresse de votre site.",
+      "none": "Aucun",
+      "noneHint": "Pas de code QR au verso."
+    },
+    "templates": {
+      "classic": "Classique",
+      "modern": "Moderne",
+      "minimal": "Épuré"
+    },
+    "errors": {
+      "email": "Adresse email invalide.",
+      "phone": "Numéro de téléphone invalide.",
+      "website": "Le lien doit commencer par https://",
+      "maxLength": "Texte trop long."
+    },
+    "logo": "Logo de la société",
+    "logoHint": "PNG transparent de préférence, 5 Mo au plus.",
+    "addLogo": "Ajouter le logo",
+    "replaceLogo": "Remplacer",
+    "removeLogo": "Retirer",
+    "logoError": "Le logo n’a pas pu être envoyé. Réessayez.",
+    "watermark": "Aperçu"
+  },
+  "card": {
+    "namePlaceholder": "Votre nom",
+    "companyPlaceholder": "Nom de la société"
+  }
+}

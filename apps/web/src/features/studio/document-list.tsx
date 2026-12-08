@@ -10,6 +10,7 @@ import {
 } from '@opportinities/shared';
 import {
   ArrowRight,
+  Contact,
   FileUser,
   IdCard,
   Languages,
@@ -36,8 +37,13 @@ import { cn } from '@/lib/cn';
 import { TYPE_ICONS } from './document-icons';
 
 /** Autres créations du Studio, à la suite des documents : chacune a son propre espace. */
-const STUDIO_TOOLS: { key: 'badge'; href: '/dashboard/badges'; icon: LucideIcon }[] = [
+const STUDIO_TOOLS: {
+  key: 'badge' | 'businessCard';
+  href: '/dashboard/badges' | '/dashboard/business-cards';
+  icon: LucideIcon;
+}[] = [
   { key: 'badge', href: '/dashboard/badges', icon: IdCard },
+  { key: 'businessCard', href: '/dashboard/business-cards', icon: Contact },
 ];
 
 type DocLanguage = 'fr' | 'en';

@@ -105,7 +105,8 @@
       "earnings": "Mes revenus",
       "credits": "Mes crédits",
       "bundles": "Rassembler en PDF",
-      "badges": "Badges professionnels"
+      "badges": "Badges professionnels",
+      "businessCards": "Cartes de visite"
     },
     "tabs": {
       "home": "Accueil",
@@ -654,7 +655,8 @@
         "notifications": "Notifications",
         "landing": "Page d'accueil",
         "emails": "Emails",
-        "badges": "Badges professionnels"
+        "badges": "Badges professionnels",
+        "businessCards": "Cartes de visite"
       }
     },
     "platform": {

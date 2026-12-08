@@ -107,5 +107,8 @@
   "BADGE_VERSION_CONFLICT": "Ce badge a été modifié ailleurs. Rechargez la page pour retrouver la dernière version.",
   "BADGE_IMAGE_INVALID": "Image refusée : choisissez une image JPEG, PNG ou WebP de 5 Mo au plus.",
   "BADGE_IMAGE_NOT_FOUND": "Image introuvable.",
-  "BADGE_REVOKED": "Ce badge a été révoqué : il ne peut plus être exporté."
+  "BADGE_REVOKED": "Ce badge a été révoqué : il ne peut plus être exporté.",
+  "BUSINESS_CARD_NOT_FOUND": "Carte de visite introuvable.",
+  "BUSINESS_CARD_LIMIT": "Vous avez atteint le nombre maximal de cartes de visite. Supprimez-en une pour en créer une autre.",
+  "BUSINESS_CARD_VERSION_CONFLICT": "Cette carte a été modifiée ailleurs. Rechargez la page pour retrouver la dernière version."
 }

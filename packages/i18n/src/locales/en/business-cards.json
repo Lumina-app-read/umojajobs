@@ -1,0 +1,124 @@
+{
+  "title": "Business cards",
+  "intro": "Create your professional business card, front and back, with your logo and a QR code that saves your contact details.",
+  "empty": "No business cards yet",
+  "emptyBody": "Create your first card: editing and preview are free.",
+  "create": "New card",
+  "createTitle": "Create a business card",
+  "createIntro": "Give it a name to find it again. You can change everything later.",
+  "createSubmit": "Create the card",
+  "cancel": "Cancel",
+  "updated": "Updated {date}",
+  "open": "Open",
+  "noPerson": "Name not filled in",
+  "fields": {
+    "title": {
+      "label": "Card name",
+      "placeholder": "E.g. Logistique Ouest card"
+    }
+  },
+  "editor": {
+    "backToList": "My cards",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "unsaved": "Unsaved changes",
+    "invalid": "Fix the highlighted fields",
+    "conflict": "This card was changed elsewhere.",
+    "reload": "Reload",
+    "form": "Edit",
+    "preview": "Preview",
+    "front": "Front",
+    "back": "Back",
+    "previewHint": "Preview at business card scale (85 × 55 mm). PDF export (single card or A4 sheet) comes in the next step.",
+    "optional": "(optional)",
+    "delete": "Delete the card",
+    "deleteTitle": "Delete this card?",
+    "deleteBody": "The card and its logo will be permanently erased.",
+    "deleteConfirm": "Delete",
+    "deleteError": "The card could not be deleted. Try again.",
+    "sections": {
+      "person": "You",
+      "company": "Company",
+      "companyHint": "Only use the name and logo of a company that authorises you to.",
+      "contact": "Contact details",
+      "back": "Back",
+      "appearance": "Appearance"
+    },
+    "fields": {
+      "fullName": {
+        "label": "Full name",
+        "placeholder": "E.g. Awa Diallo"
+      },
+      "jobTitle": {
+        "label": "Position",
+        "placeholder": "E.g. Operations manager"
+      },
+      "companyName": {
+        "label": "Company name",
+        "placeholder": "E.g. Logistique Ouest SA"
+      },
+      "companyTagline": {
+        "label": "Business or tagline",
+        "placeholder": "E.g. Transport and warehousing"
+      },
+      "phone": {
+        "label": "Office phone",
+        "placeholder": "E.g. +221 33 800 00 00"
+      },
+      "mobile": {
+        "label": "Mobile",
+        "placeholder": "E.g. +221 77 000 00 00"
+      },
+      "email": {
+        "label": "Email",
+        "placeholder": "E.g. awa.diallo@company.com"
+      },
+      "website": {
+        "label": "Website",
+        "placeholder": "E.g. https://www.company.com"
+      },
+      "address": {
+        "label": "Address",
+        "placeholder": "E.g. Route de Rufisque, Dakar"
+      },
+      "backNote": {
+        "label": "Back text",
+        "placeholder": "E.g. Transport, warehousing and distribution"
+      },
+      "template": "Template",
+      "color": "Main colour",
+      "colorCustom": "Custom colour",
+      "qr": "Back QR code"
+    },
+    "qr": {
+      "vcard": "Contact card",
+      "vcardHint": "The phone that scans it offers to save your details.",
+      "website": "Website",
+      "websiteHint": "Opens your website address.",
+      "none": "None",
+      "noneHint": "No QR code on the back."
+    },
+    "templates": {
+      "classic": "Classic",
+      "modern": "Modern",
+      "minimal": "Minimal"
+    },
+    "errors": {
+      "email": "Invalid email address.",
+      "phone": "Invalid phone number.",
+      "website": "The link must start with https://",
+      "maxLength": "Text too long."
+    },
+    "logo": "Company logo",
+    "logoHint": "Transparent PNG preferred, 5 MB at most.",
+    "addLogo": "Add the logo",
+    "replaceLogo": "Replace",
+    "removeLogo": "Remove",
+    "logoError": "The logo could not be uploaded. Try again.",
+    "watermark": "Preview"
+  },
+  "card": {
+    "namePlaceholder": "Your name",
+    "companyPlaceholder": "Company name"
+  }
+}

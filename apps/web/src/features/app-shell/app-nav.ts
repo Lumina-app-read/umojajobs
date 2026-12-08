@@ -6,6 +6,7 @@ import {
   Files,
   FileStack,
   IdCard,
+  Contact,
   LayoutDashboard,
   type LucideIcon,
   Megaphone,
@@ -32,6 +33,7 @@ export interface AppNavItem {
     | 'documents'
     | 'bundles'
     | 'badges'
+    | 'businessCards'
     | 'notifications'
     | 'settings';
   href: string;
@@ -74,6 +76,7 @@ export const APP_NAV: AppNavGroup[] = [
       { key: 'documents', href: '/dashboard/documents', icon: Files, phase: null },
       { key: 'bundles', href: '/dashboard/bundles', icon: FileStack, phase: null },
       { key: 'badges', href: '/dashboard/badges', icon: IdCard, phase: null },
+      { key: 'businessCards', href: '/dashboard/business-cards', icon: Contact, phase: null },
     ],
   },
   {

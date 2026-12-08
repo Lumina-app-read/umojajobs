@@ -105,7 +105,8 @@
       "earnings": "My earnings",
       "credits": "My credits",
       "bundles": "Combine to PDF",
-      "badges": "Professional badges"
+      "badges": "Professional badges",
+      "businessCards": "Business cards"
     },
     "tabs": {
       "home": "Home",
@@ -654,7 +655,8 @@
         "notifications": "Notifications",
         "landing": "Home page",
         "emails": "Emails",
-        "badges": "Professional badges"
+        "badges": "Professional badges",
+        "businessCards": "Business cards"
       }
     },
     "platform": {
