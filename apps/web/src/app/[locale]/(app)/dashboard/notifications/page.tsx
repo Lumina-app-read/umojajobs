@@ -19,7 +19,7 @@ export default async function NotificationsPage() {
     getNotifications(),
   ]);
   return (
-    <div className="grid max-w-3xl gap-6">
+    <div className="grid max-w-3xl grid-cols-1 gap-6">
       <div>
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-fg sm:text-[28px]">
           {t('title')}

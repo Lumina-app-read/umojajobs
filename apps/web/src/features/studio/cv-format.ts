@@ -64,17 +64,3 @@ export function splitDescription(text: string): { bullets: string[]; paragraphs:
   const paragraphs = lines.filter((line) => !/^[-•*]\s*/.test(line));
   return { bullets, paragraphs };
 }
-
-/** Le CV contient-il autre chose que les informations reprises du compte ? */
-export function hasBody(content: CvContent): boolean {
-  return (
-    Boolean(content.personal.summary || content.personal.headline) ||
-    content.experiences.length > 0 ||
-    content.education.length > 0 ||
-    content.skills.length > 0 ||
-    content.languages.length > 0 ||
-    content.certifications.length > 0 ||
-    content.projects.length > 0 ||
-    content.references.length > 0
-  );
-}

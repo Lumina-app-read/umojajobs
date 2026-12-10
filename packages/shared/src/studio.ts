@@ -223,12 +223,6 @@ export interface AiImproveInput {
   context?: { title?: string; organization?: string };
 }
 
-export interface AiSuggestionResponse {
-  suggestion: string;
-  /** Suggestions encore disponibles aujourd'hui. */
-  remaining: number;
-}
-
 /** Service payé en crédits pour l'export PDF de chaque type de document. */
 export const EXPORT_SERVICE_BY_TYPE: Record<CareerDocumentType, CreditService> = {
   cv: 'doc_cv',
@@ -364,7 +358,6 @@ export interface CareerExportRenderData {
 
 /** Modèles de lettre. */
 export const LETTER_TEMPLATES = ['classic', 'modern'] as const;
-export type LetterTemplate = (typeof LETTER_TEMPLATES)[number];
 
 /** Modèles proposés pour un type de document. */
 export function templatesFor(type: CareerDocumentType): readonly string[] {
@@ -495,7 +488,6 @@ export interface AiGenerationOptions {
  * pour un CV ; « subject », « body », « closing » pour une lettre.
  */
 export const LETTER_SECTIONS = ['subject', 'body', 'closing'] as const;
-export type LetterSection = (typeof LETTER_SECTIONS)[number];
 export const CV_SECTION = /^(summary|(experience|education|project):[A-Za-z0-9_-]{1,40})$/;
 
 export interface AiGenerateInput {

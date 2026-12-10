@@ -67,7 +67,7 @@ export default async function SettingsPage() {
   const roles = (user.roles as string[]).filter(isRoleCode);
 
   return (
-    <div className="grid max-w-3xl gap-6">
+    <div className="grid max-w-3xl grid-cols-1 gap-6">
       <div>
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-fg">{t('app.nav.settings')}</h1>
         <p className="mt-1.5 text-sm text-fg-muted">{t('app.settings.intro')}</p>

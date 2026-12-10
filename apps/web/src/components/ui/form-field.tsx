@@ -24,8 +24,6 @@ export const controlInputClasses =
   'h-full min-w-0 flex-1 bg-transparent px-3 text-base text-fg outline-none placeholder:text-fg-subtle disabled:cursor-not-allowed sm:text-sm';
 
 /** Classes d'un champ sans cadre séparé (compatibilité). */
-export const inputClasses = (invalid: boolean) =>
-  cn(controlFrameClasses(invalid), controlInputClasses, 'focus:outline-none');
 
 export function FieldLabel({
   htmlFor,

@@ -74,20 +74,27 @@ export const CATALOGS = {
 
 export type Namespace = keyof (typeof CATALOGS)['fr'];
 
-/** Espaces de noms envoyés au navigateur (les emails restent côté serveur). */
-export const WEB_NAMESPACES = ['common', 'auth', 'errors', 'validation'] as const;
-
-/** Messages des composants client (envoyés au navigateur). */
+/**
+ * Messages des composants client (envoyés au navigateur, sur chaque page). Les textes de
+ * l'administration n'en font pas partie, sauf ceux du menu : ils partent seulement avec les
+ * pages d'administration (`getAdminClientMessages`), ce qui allège toutes les autres pages.
+ */
 export function getClientMessages(locale: I18nLocale) {
   const catalog = CATALOGS[locale];
+  const { admin, ...common } = catalog.common;
   return {
-    common: catalog.common,
+    common: { ...common, admin: { nav: admin.nav, badge: admin.badge } },
     auth: catalog.auth,
     errors: catalog.errors,
     validation: catalog.validation,
     jobs: catalog.jobs,
     notifications: catalog.notifications,
   };
+}
+
+/** Messages des pages d'administration : ceux de toutes les pages, textes d'administration compris. */
+export function getAdminClientMessages(locale: I18nLocale) {
+  return { ...getClientMessages(locale), common: CATALOGS[locale].common };
 }
 
 /**

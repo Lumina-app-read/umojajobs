@@ -45,7 +45,7 @@ export function SessionsList({ sessions }: { sessions: SessionResponse[] }) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <ul className="divide-y divide-line rounded-xl border border-line">
         {sessions.map((session) => {
           const device = describeDevice(session.userAgent);
@@ -93,7 +93,13 @@ export function SessionsList({ sessions }: { sessions: SessionResponse[] }) {
         <p className="text-sm sm:text-[13px] text-fg-muted">{t('sessionsEmpty')}</p>
       )}
       <div>
-        <Button variant="danger" icon={LogOut} onClick={() => setConfirmOpen(true)}>
+        <Button
+          variant="danger"
+          icon={LogOut}
+          // Sur téléphone : toute la largeur, texte sur deux lignes si besoin (jamais de débordement).
+          className="h-auto min-h-10 whitespace-normal py-2 max-sm:w-full"
+          onClick={() => setConfirmOpen(true)}
+        >
           {t('logoutAll')}
         </Button>
       </div>
